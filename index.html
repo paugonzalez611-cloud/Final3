@@ -99,7 +99,6 @@
         <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-600/10 blur-[180px] rounded-full pointer-events-none"></div>
         <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-emerald-600/10 blur-[180px] rounded-full pointer-events-none"></div>
 
-        <!-- Header de la Portada -->
         <header class="w-full max-w-7xl mx-auto flex justify-between items-center z-10">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg neo-shadow-indigo">
@@ -112,7 +111,7 @@
             </div>
             <div class="flex items-center gap-2 px-3 py-1 bg-slate-900/80 border border-slate-800 rounded-full text-xs text-slate-400 font-semibold">
                 <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse mr-1"></span> 
-                <span>Entorno Local Activo (Sin Llaves de API)</span>
+                <span>Entorno Local Inteligente</span>
             </div>
         </header>
 
@@ -159,10 +158,6 @@
                     
                     <!-- Simulación interna del Workspace en Portada -->
                     <div class="mt-8 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-indigo-400 font-bold uppercase tracking-wider"><i class="fas fa-magic"></i> Workspace Activo</span>
-                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-semibold">V 2.5</span>
-                        </div>
                         
                         <!-- Caja de Chat Simulada -->
                         <div class="space-y-3">
@@ -215,7 +210,7 @@
                 <!-- Módulo 2: Asesoría de Expertos (Chatbots) -->
                 <div onclick="navigateToModule('chat')" class="glass p-6 rounded-[28px] hover:scale-[1.03] hover:neo-border-indigo transition-all duration-300 cursor-pointer group relative overflow-hidden">
                     <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-indigo-500/5 rounded-full blur-xl group-hover:bg-indigo-500/10 transition-all"></div>
-                    <div class="w-12 h-12 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300 shadow-md">
+                    <div class="w-12 h-12 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-indigo-50 group-hover:text-white transition-all duration-300 shadow-md">
                         <i class="fas fa-chess-knight text-xl"></i>
                     </div>
                     <h4 class="text-lg font-bold text-white mb-2 group-hover:text-indigo-400 transition-all">Consultoría de Expertos (AI)</h4>
@@ -375,7 +370,7 @@
     <!-- MÓDULO 2: ASESORÍA DE EXPERTOS EN CHAT (PANTALLA COMPLETA) -->
     <!-- ========================================== -->
     <div id="view-chat" class="view-section min-h-screen flex flex-col md:flex-row bg-slate-950">
-        <!-- Sidebar del Chat (Selección de Expertos) -->
+        <!-- Sidebar del Chat (Selección de Expertos y Recursos Especiales) -->
         <aside class="w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950 flex flex-col shrink-0 z-20">
             <div class="p-4 flex items-center justify-between border-b border-slate-800">
                 <button onclick="navigateHome()" class="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white transition-all">
@@ -424,12 +419,31 @@
                     </nav>
                 </div>
 
+                <!-- Recursos Académicos IMC de Valor Añadido -->
+                <div class="pt-4 border-t border-slate-900 space-y-2">
+                    <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-2 mb-1">Herramientas de Planificación</p>
+                    <button onclick="openBriefingCreator()" class="w-full flex items-center gap-3 p-2.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-900 rounded-xl transition-all text-xs text-left font-medium">
+                        <i class="fas fa-file-invoice text-sm w-4 text-slate-500"></i>
+                        <span>Generar Briefing de Campaña</span>
+                    </button>
+                    <button onclick="openEditorialCalendar()" class="w-full flex items-center gap-3 p-2.5 text-slate-400 hover:text-pink-400 hover:bg-slate-900 rounded-xl transition-all text-xs text-left font-medium">
+                        <i class="fas fa-calendar-alt text-sm w-4 text-slate-500"></i>
+                        <span>Planificador Editorial Redes</span>
+                    </button>
+                </div>
+
                 <div class="pt-4 border-t border-slate-900 space-y-2">
                     <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-2 mb-1">Notas de Inteligencia</p>
                     <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800 text-[10px] text-slate-400 leading-normal">
-                        No requiere API keys de OpenAI o Anthropic. Toda la lógica estratégica corre de forma contextual offline.
+                        Entorno unificado y robusto. Simulación experta con comprensión contextual y sin llaves de API.
                     </div>
                 </div>
+            </div>
+            
+            <div class="p-4 border-t border-slate-900 bg-slate-950/40">
+                <button onclick="openSettingsModal()" class="w-full py-2 px-3 hover:bg-slate-900 text-slate-400 hover:text-slate-200 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 border border-slate-800">
+                    <i class="fas fa-cog"></i> Configurar Entorno
+                </button>
             </div>
         </aside>
 
@@ -563,6 +577,103 @@
 
 
     <!-- ========================================== -->
+    <!-- MODALES EXTRAS DE PRODUCTIVIDAD (RECURSOS) -->
+    <!-- ========================================== -->
+
+    <!-- Creador de Briefing de Campaña -->
+    <div id="modal-briefing" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-slide-up">
+        <div class="glass max-w-lg w-full rounded-[32px] p-6 space-y-4 border border-slate-800">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <h3 class="text-sm font-black text-white uppercase tracking-wider"><i class="fas fa-file-invoice text-indigo-400 mr-2"></i> Generador de Briefing de Campaña</h3>
+                <button onclick="closeBriefingCreator()" class="text-slate-500 hover:text-white transition-colors"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Nombre de la Campaña / Marca</label>
+                    <input type="text" id="brief-name" placeholder="Ej: Café Dulce Despertar" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-200 outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Objetivo Principal de la Campaña</label>
+                    <input type="text" id="brief-objective" placeholder="Ej: Lanzar nueva línea orgánica de suscripción" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-200 outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Público Objetivo (Buyer Persona)</label>
+                    <input type="text" id="brief-audience" placeholder="Ej: Jóvenes profesionales de 25 a 40 años fatigados" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-200 outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Canales de Difusión Sugeridos</label>
+                    <input type="text" id="brief-channels" placeholder="Ej: Instagram Reels, Tik Tok, Email Marketing" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-200 outline-none focus:border-indigo-500">
+                </div>
+            </div>
+            <button onclick="submitBriefingToAI()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl shadow-xl transition-all text-xs flex items-center justify-center gap-2">
+                <i class="fas fa-paper-plane"></i> Enviar Briefing a Estratega para Validar
+            </button>
+        </div>
+    </div>
+
+    <!-- Planificador de Calendario Editorial -->
+    <div id="modal-calendar" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-slide-up">
+        <div class="glass max-w-lg w-full rounded-[32px] p-6 space-y-4 border border-slate-800">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <h3 class="text-sm font-black text-white uppercase tracking-wider"><i class="fas fa-calendar-alt text-pink-400 mr-2"></i> Planificador Editorial de Redes</h3>
+                <button onclick="closeEditorialCalendar()" class="text-slate-500 hover:text-white transition-colors"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Canal / Red Social</label>
+                    <select id="cal-channel" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-300 outline-none focus:border-pink-500">
+                        <option value="Instagram">Instagram Reels / Post</option>
+                        <option value="TikTok">TikTok Short Video</option>
+                        <option value="Email">Email Newsletters</option>
+                        <option value="LinkedIn">LinkedIn Professional Post</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Temática del Contenido</label>
+                    <input type="text" id="cal-topic" placeholder="Ej: Beneficios de tomar café antes de hacer deporte" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-200 outline-none focus:border-pink-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Llamado a la Acción Deseado (CTA)</label>
+                    <input type="text" id="cal-cta" placeholder="Ej: Regístrate gratis en el link de la bio" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 mt-1 text-slate-200 outline-none focus:border-pink-500">
+                </div>
+            </div>
+            <button onclick="submitCalendarToCreativa()" class="w-full py-3 bg-pink-600 hover:bg-pink-500 text-white font-black rounded-2xl shadow-xl transition-all text-xs flex items-center justify-center gap-2">
+                <i class="fas fa-magic"></i> Crear Copy y Estrategia con Creativa Digital
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración y Personalización del Entorno -->
+    <div id="modal-settings" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-slide-up">
+        <div class="glass max-w-md w-full rounded-[32px] p-6 space-y-4 border border-slate-800">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <h3 class="text-sm font-black text-white uppercase tracking-wider"><i class="fas fa-cog mr-2 text-slate-400"></i> Configuración de Workspace</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-500 hover:text-white transition-colors"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4 text-xs">
+                <div class="flex justify-between items-center p-2.5 bg-slate-900/60 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="font-bold text-slate-200">Limpiar Historiales de Chat</p>
+                        <p class="text-[10px] text-slate-500">Reinicia las conversaciones de todos los bots.</p>
+                    </div>
+                    <button onclick="resetAllChatHistories()" class="py-1.5 px-3 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition-all">Limpiar</button>
+                </div>
+                <div class="flex justify-between items-center p-2.5 bg-slate-900/60 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="font-bold text-slate-200">Idioma de la Síntesis de Voz</p>
+                        <p class="text-[10px] text-slate-500">Fuerza voz nativa en Español del sistema.</p>
+                    </div>
+                    <span class="px-2.5 py-1 bg-slate-800 rounded text-slate-400 font-semibold">ES-ES</span>
+                </div>
+            </div>
+            <button onclick="closeSettingsModal()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all text-xs">
+                Cerrar Configuración
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
     <!-- MOTOR JAVASCRIPT DE LÓGICA Y CHAT OFFLINE -->
     <!-- ========================================== -->
     <script>
@@ -641,8 +752,8 @@
                 ],
                 validationSurvey: [
                     {
-                        q: "¿Qué haces habitualmente con los desperdicios orgánicos de la comida en tu casa?",
-                        opts: ["Los tiro mezclados con la basura general", "Los coloco en una bolsa aparte para recolección", "Hago compostaje tradicional", "Los utilizo para alimentar plantas"]
+                        q: "¿Qué sueles hacer con los residuos orgánicos de comida en tu hogar?",
+                        opts: ["Tirarlos con la basura normal", "Separarlos en bolsa orgánica para compost", "Hacer compostaje tradicional", "Dárselos a plantas de mi jardín"]
                     },
                     {
                         q: "¿Cuál es tu principal limitación a la hora de decidirte por compostar en casa?",
@@ -762,6 +873,11 @@
             }
         }
 
+        // Aliases para evitar cualquier error de llamadas con nomenclatura antigua
+        function switchBot(botId) { selectConsultantBot(botId); }
+        function renderChatHistory() { renderChatConversation(); }
+        function initROIChart() { initROIFinancialChart(); }
+
         function navigateHome() {
             // Desactivar todas las vistas
             document.querySelectorAll('.view-section').forEach(section => {
@@ -846,7 +962,7 @@
 
             } else {
                 // Procedimiento dinámico para ideas personalizadas "Custom"
-                valProp = `Un(a) ${solText.substring(0, 50)}... para solventar la problemática crítica de "${probText.substring(0, 50)}..." garantizando diferenciación, viabilidad logística y valor superior.`;
+                valProp = `Un(a) ${solText.substring(0, 50)}... para solventar la problemática de "${probText.substring(0, 50)}..." garantizando diferenciación, viabilidad logística y valor superior.`;
                 
                 const customSMART = [
                     "Establecer contacto y validar la propuesta con 20 clientes ideales de tu mercado objetivo en menos de 15 días.",
@@ -868,7 +984,7 @@
                     },
                     {
                         q: `¿Qué tan dispuesto estarías a probar una alternativa enfocada en: "${solText.substring(0,60)}..."?`,
-                        opts: ["Totalmente dispuesto a comprar", "Me interesa si es económico", "Prefiero ver demostraciones antes", "No es de mi agrito"]
+                        opts: ["Totalmente dispuesto a comprar", "Me interesa si es económico", "Prefiero ver demostraciones antes", "No es de mi agrado"]
                     }
                 ];
 
@@ -929,6 +1045,7 @@
 
             const textToCopy = `ENCUESTA DE VALIDACIÓN DE EMPRENDIMIENTO\n\nProblema a validar: ${prob}\nSolución planteada: ${sol}\nPropuesta de valor sugerida: ${propValor}\n\nPreguntas sugeridas para tu encuesta de Google Forms o similar:\n1. ¿Con qué frecuencia sufres este problema?\n2. ¿Cómo lo solucionas hoy?\n3. ¿Comprarías la solución propuesta?`;
 
+            // Fallback de copiado seguro en iframe
             const auxTextarea = document.createElement('textarea');
             auxTextarea.value = textToCopy;
             document.body.appendChild(auxTextarea);
@@ -946,7 +1063,7 @@
 
             let customPromptText = "";
             if (targetBot === 'estratega') {
-                customPromptText = `¡Hola! Acabo de estructurar un proyecto en la incubadora. Te presento los detalles:\n- **Problema:** "${problem}"\n- **Solución:** "${solution}"\n- **Propuesta de valor:** "${valProp}".\n\nPor favor, analízame la consistencia de este modelo de cara a un plan integral de comunicaciones (IMC) omnicanal.`;
+                customPromptText = `¡Hola! Acabo de estructurar un proyecto en la incubadora. Te presento los detalles:\n- **Problema:** "${problem}"\n- **Solución:** "${solution}"\n- **Propuesta de valor:** "${valProp}".\n\nPor favor, analízame la consistencia de este modelo de cara a un plan de **Comunicaciones Integradas (IMC)** omnicanal.`;
             } else if (targetBot === 'creativo') {
                 customPromptText = `¡Hola! Diseñé una propuesta de negocio en la incubadora:\n- **Solución:** "${solution}"\n- **Valor de la marca:** "${valProp}".\n\nPor favor, sugiereme un plan de marketing de guerrilla, ganchos atractivos y 3 copys para redes sociales ideales para promover la encuesta de mercado de esta idea.`;
             }
@@ -1058,17 +1175,23 @@
             const lowText = input.toLowerCase();
             
             if (bot === 'estratega') {
+                if (lowText.includes('briefing') || lowText.includes('campaña') || lowText.includes('objetivo')) {
+                    return `### Validación de Briefing por Estratega IMC ♟️\nHe analizado minuciosamente el **Briefing de Campaña** que has enviado. Para asegurar una consistencia absoluta, te comparto mi feedback estratégico:\n\n1. **Alineación Omnicanal:** Excelente selección de canales. No olvides que el mensaje central debe adaptarse al formato de cada medio pero mantener la misma promesa. En *Instagram Reels*, vende el problema inmediato, y en *Email Marketing*, el paso a paso detallado de la suscripción.\n2. **Tono de Comunicación:** El tono debe ser enérgico y solucionador. Evita tecnicismos que confundan al cliente ideal en la primera etapa.\n3. **Acción Recomendada:** Lanza un mini video explicativo de 15 segundos destacando el beneficio clave antes de lanzar la encuesta de mercado para calentar a la audiencia.`;
+                }
                 if (lowText.includes('problema') || lowText.includes('solución') || lowText.includes('incubadora')) {
-                    return `### Diagnóstico del Estratega IMC ♟️\nHe analizado con detenimiento la estructura de tu modelo de negocio que acabas de compartir. De cara a un plan de **Comunicaciones Integradas (IMC)**, aquí tienes mis recomendaciones críticas:\n\n1. **Concepto Creativo Central (CCC):** Debemos formular un único mensaje sombrilla. Para tu modelo, sugiero algo enfocado en la *eficiencia y bienestar inmediato*. Esto debe estar presente en el copy de tu Landing Page y tus comunicados.\n2. **Canales Óptimos:**\n   - **Marketing Directo (Email/WhatsApp):** Genera automatizaciones para recuperar carritos de suscripción ofreciendo un cupón.\n   - **Pauta Digital:** En vez de vender el producto frío, vende la solución a la frustración (el problema de tiempo).\n3. **Métrica de consistencia:** Recuerda que la sincronía de tu logo, colores y tono en todos tus canales aumenta la tasa de conversión global hasta en un 23%. No descuides la identidad de tu marca.`;
+                    return `### Diagnóstico del Estratega IMC ♟️\nHe analizado con detenimiento la estructura de tu modelo de negocio. De cara a un plan de **Comunicaciones Integradas (IMC)**, aquí tienes mis recomendaciones críticas:\n\n1. **Concepto Creativo Central (CCC):** Debemos formular un único mensaje sombrilla. Para tu modelo, sugiero algo enfocado en la *eficiencia y bienestar inmediato*. Esto debe estar presente en el copy de tu Landing Page y tus comunicados.\n2. **Canales Óptimos:**\n   - **Marketing Directo (Email/WhatsApp):** Genera automatizaciones para recuperar carritos de suscripción ofreciendo un cupón.\n   - **Pauta Digital:** En vez de vender el producto frío, vende la solución a la frustración (el problema de tiempo).\n3. **Métrica de consistencia:** Recuerda que la sincronía de tu logo, colores y tono en todos tus canales aumenta la tasa de conversión global hasta en un 23%. No descuides la identidad de tu marca.`;
                 }
                 return `### Recomendación Estratégica General ♟️\nPara mantener un canal de comunicaciones unificado, sugiero seguir estos tres lineamientos clave:\n- **Unicidad:** Asegúrate de usar los mismos 3 colores corporativos y tipografías tanto en tus redes como en papelería.\n- **Estrategia Push vs Pull:** Usa pauta directa (Push) para captar suscripciones y redes (Pull) para retenerlos con valor.\n- **Optimización de Mensajes:** Enfócate en vender el beneficio del producto, no las características técnicas. ¿Tienes alguna campaña en desarrollo de la cual quieras analizar su presupuesto?`;
             }
 
             if (bot === 'creativo') {
-                if (lowText.includes('suscripción') || lowText.includes('comida') || lowText.includes('negocio') || lowText.includes('campaña')) {
-                    return `### Estrategia Creativa Digital 🎨\n¡Me encanta la idea de tu emprendimiento! Para darle el empuje necesario y capturar la atención en redes sociales, aquí tienes un plan táctico de contenidos:\n\n- **Gancho de TikTok/Reels de 15 segundos:** Empieza con el video de alguien frustrado cocinando tarde por la noche, con el texto flotante: *\"¿Sigues perdiendo 2 horas al día cocinando platos promedio? Esto es para ti...\"*.\n- **Campaña: \"Libera tu Tiempo\"**\n  - **Post 1 (Beneficio directo):** Mostrar el empaque al vacío limpio. Copy: *\"Sabor gourmet en tu mesa en 3 minutos. Sin picar, sin lavar sartenes. 🚀\"*\n  - **Post 2 (Validación / Testimonial):** Crear una imagen tipo chat con opiniones positivas de tus primeros probadores.\n  - **Post 3 (Llamado a la acción):** Promocionar un descuento exclusivo del 15% en su primer paquete por responder tu encuesta rápida de mercado.`;
+                if (lowText.includes('calendario') || lowText.includes('copy') || lowText.includes('redes')) {
+                    return `### Estrategia de Copy Creativo 🎨\nHe recibido la planificación editorial de tu canal. Aquí tienes una propuesta lista para usar con el enfoque de **Storytelling Interactivo**:\n\n- **Gancho de TikTok/Reels de 15 segundos:** Empieza con el video de alguien frustrado cocinando tarde por la noche, con el texto flotante: *\"¿Sigues perdiendo 2 horas al día cocinando platos promedio? Esto es para ti...\"*.\n- **Campaña: \"Libera tu Tiempo\"**\n  - **Post 1 (Beneficio directo):** Mostrar el empaque al vacío limpio. Copy: *\"Sabor gourmet en tu mesa en 3 minutos. Sin picar, sin lavar sartenes. 🚀\"*\n  - **Post 2 (Validación / Testimonial):** Crear una imagen tipo chat con opiniones positivas de tus primeros probadores.\n  - **Post 3 (Llamado a la acción):** Promocionar un descuento exclusivo del 15% en su primer paquete por responder tu encuesta rápida de mercado.`;
                 }
-                return `### Propuesta Creativa General 🎨\n¡Excelente consulta! Para elevar tu marca en redes, te sugiero implementar **Storytelling Interactivo**:\n1. Cuenta el \"detrás de cámaras\" de la creación de tu negocio. A la gente le encanta la honestidad de los fundadores.\n2. Haz dinámicas con preguntas en Instagram Stories para validar las opciones de sabor o funciones del prototipo.\n3. Utiliza plantillas de vídeo dinámicas con música en tendencia y transiciones rápidas de 1.5 segundos. ¿Qué plataforma te gustaría conquistar primero?`;
+                if (lowText.includes('suscripción') || lowText.includes('comida') || lowText.includes('negocio') || lowText.includes('campaña')) {
+                    return `### Propuesta Creativa General 🎨\n¡Excelente consulta! Para elevar tu marca en redes, te sugiero implementar **Storytelling Interactivo**:\n1. Cuenta el \"detrás de cámaras\" de la creación de tu negocio. A la gente le encanta la honestidad de los fundadores.\n2. Haz dinámicas con preguntas en Instagram Stories para validar las opciones de sabor o funciones del prototipo.\n3. Utiliza plantillas de vídeo dinámicas con música en tendencia y transiciones rápidas de 1.5 segundos. ¿Qué plataforma te gustaría conquistar primero?`;
+                }
+                return `### Propuesta Creativa General 🎨\n¡Excelente consulta! Para elevar tu marca en redes, te sugiero implementar **Storytelling Interactivo**:\n1. Cuenta el \"detrás de cámaras\" de la creación de tu negocio. A la gente le encanta la honestidad de los fundadores.\n2. Haz dinámicas con preguntas en Instagram Stories para validar las opciones de sabor o funciones del prototipo. ¿Qué plataforma te gustaría conquistar primero?`;
             }
 
             // Analista ROI
@@ -1213,13 +1336,89 @@
             const finalRev = document.getElementById('metric-revenue').innerText;
             const finalROAS = document.getElementById('metric-roas').innerText;
 
-            const customPromptText = `¡Hola Analista ROI! He corrido un análisis presupuestario en mi simulador y tengo los siguientes números:\n- **Presupuesto Ads:** $${budget} USD\n- **CPC Estimado:** $${cpc} USD\n- **Conversión de la Landing:** ${conv}%\n- **Ticket de Compra:** $${ticket} USD\n\nResultados arrojados:\n- **Clientes conseguidos:** ${finalClients}\n- **Ingreso Proyectado:** ${finalRev}\n- **ROAS Esperado:** ${finalROAS}\n\nPor favor, genera un reporte exhaustivo financiero y de marketing optimizando estos canales de cara al retorno de inversión.`;
+            const customPromptText = `¡Hola Analista ROI! He corrido un análisis presupuestario en mi simulador y tengo los siguientes números:\n- **Presupuesto Ads:** $${budget} USD\n- **CPC Estimado:** $${cpc} USD\n- **Conversión de la Landing:** ${conv}%\n- **Ticket de Compra:** $${ticket} USD\n\nResultados arrojados:\n- **Clientes conseguidos:** ${finalClients}\n- **Ingreso Proyectado:** ${finalRev}\n- **ROAS Esperado:** ${finalROAS}\n\nPor favor, genera un reporte financiero y de marketing optimizando estos canales de cara al retorno de inversión.`;
 
             // Navegar, activar al analista y rellenar input
             navigateToModule('chat');
             selectConsultantBot('analista');
             document.getElementById('user-input').value = customPromptText;
             sendChatMessage();
+        }
+
+
+        // ==========================================
+        // FUNCIONALIDADES EXTRA DE MODALES Y RECURSOS
+        // ==========================================
+        function openBriefingCreator() {
+            document.getElementById('modal-briefing').classList.remove('hidden');
+            document.getElementById('modal-briefing').classList.add('flex');
+        }
+        function closeBriefingCreator() {
+            document.getElementById('modal-briefing').classList.remove('flex');
+            document.getElementById('modal-briefing').classList.add('hidden');
+        }
+        function submitBriefingToAI() {
+            const name = document.getElementById('brief-name').value;
+            const obj = document.getElementById('brief-objective').value;
+            const aud = document.getElementById('brief-audience').value;
+            const chan = document.getElementById('brief-channels').value;
+
+            if(!name || !obj) {
+                showDynamicToast("Por favor ingresa mínimo el nombre y objetivo", "warning");
+                return;
+            }
+
+            const customPrompt = `¡Hola Estratega! Acabo de consolidar un **Briefing de Campaña** con los siguientes datos:\n- **Proyecto/Marca:** "${name}"\n- **Objetivo de Campaña:** "${obj}"\n- **Público Objetivo:** "${aud}"\n- **Canales de Comunicación:** "${chan}"\n\nPor favor, audita este Briefing y valídame su consistencia IMC.`;
+            
+            closeBriefingCreator();
+            selectConsultantBot('estratega');
+            document.getElementById('user-input').value = customPrompt;
+            sendChatMessage();
+        }
+
+        function openEditorialCalendar() {
+            document.getElementById('modal-calendar').classList.remove('hidden');
+            document.getElementById('modal-calendar').classList.add('flex');
+        }
+        function closeEditorialCalendar() {
+            document.getElementById('modal-calendar').classList.remove('flex');
+            document.getElementById('modal-calendar').classList.add('hidden');
+        }
+        function submitCalendarToCreativa() {
+            const channel = document.getElementById('cal-channel').value;
+            const topic = document.getElementById('cal-topic').value;
+            const cta = document.getElementById('cal-cta').value;
+
+            if(!topic) {
+                showDynamicToast("Ingresa la temática del contenido para planificar", "warning");
+                return;
+            }
+
+            const customPrompt = `¡Hola Creativa! Quiero planificar contenido para mi calendario editorial:\n- **Canal:** "${channel}"\n- **Temática:** "${topic}"\n- **Llamado a la Acción (CTA):** "${cta}"\n\nPor favor, escríbeme una propuesta de copy publicitario, gancho creativo e ideas de producción.`;
+            
+            closeEditorialCalendar();
+            selectConsultantBot('creativo');
+            document.getElementById('user-input').value = customPrompt;
+            sendChatMessage();
+        }
+
+        function openSettingsModal() {
+            document.getElementById('modal-settings').classList.remove('hidden');
+            document.getElementById('modal-settings').classList.add('flex');
+        }
+        function closeSettingsModal() {
+            document.getElementById('modal-settings').classList.remove('flex');
+            document.getElementById('modal-settings').classList.add('hidden');
+        }
+        function resetAllChatHistories() {
+            chatLogs = {
+                estratega: [{ role: 'bot', content: botsConfig.estratega.welcome }],
+                creativo: [{ role: 'bot', content: botsConfig.creativo.welcome }],
+                analista: [{ role: 'bot', content: botsConfig.analista.welcome }]
+            };
+            closeSettingsModal();
+            renderChatConversation();
+            showDynamicToast("Historiales de chat borrados exitosamente", "success");
         }
 
 
