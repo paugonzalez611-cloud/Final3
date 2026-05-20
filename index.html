@@ -3,206 +3,643 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Master - IMC Dashboard</title>
+    <title>Admin Master - IMC Dashboard Profesional</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
     <style>
         body { font-family: 'Inter', sans-serif; }
         .chat-container::-webkit-scrollbar { width: 5px; }
         .chat-container::-webkit-scrollbar-track { background: transparent; }
         .chat-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .chat-container::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.05); opacity: 0.8; } }
+        
         .message-anim { animation: fadeIn 0.25s ease-out forwards; }
+        .pulse-glow { animation: pulseGlow 8s infinite ease-in-out; }
+        
+        .markdown-content p { margin-bottom: 0.75rem; }
+        .markdown-content ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-content ol { list-style-type: decimal; margin-left: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-content h1, .markdown-content h2, .markdown-content h3 { font-weight: 700; color: #1e293b; margin-top: 1rem; margin-bottom: 0.5rem; }
+        .markdown-content h1 { font-size: 1.25rem; }
+        .markdown-content h2 { font-size: 1.1rem; }
+        .markdown-content table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; margin-bottom: 0.75rem; font-size: 0.85rem; }
+        .markdown-content th, .markdown-content td { padding: 0.5rem 0.75rem; border: 1px solid #e2e8f0; text-align: left; }
+        .markdown-content th { background-color: #f8fafc; font-weight: 600; }
+        .markdown-content blockquote { border-left: 4px solid #6366f1; padding-left: 0.75rem; color: #475569; font-style: italic; margin-bottom: 0.75rem; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 overflow-hidden h-screen flex flex-col antialiased">
+<body class="bg-slate-900 text-slate-100 overflow-x-hidden antialiased transition-colors duration-300">
 
-    <!-- HEADER -->
-    <header class="h-16 border-b border-slate-200/80 bg-white flex items-center justify-between px-6 z-30 shrink-0 shadow-sm shadow-slate-100/40">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-indigo-700 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-200/80">
-                <i class="fas fa-layer-group text-lg"></i>
-            </div>
-            <div>
-                <h1 class="text-lg font-bold tracking-tight text-slate-800 leading-tight">Admin Master</h1>
-                <p class="text-[9px] uppercase tracking-wider font-bold text-indigo-600">Comunicaciones Integradas</p>
-            </div>
-        </div>
-        
-        <!-- Perfil con Menú Desplegable -->
-        <div class="relative">
-            <button onclick="toggleUserMenu()" class="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-xl transition-all focus:outline-none" id="user-menu-btn">
-                <div class="hidden md:flex flex-col text-right">
-                    <span class="text-xs font-semibold text-slate-700">Director de Marketing</span>
-                    <span class="text-[10px] text-emerald-600 font-medium flex items-center gap-1 justify-end">
-                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Activo
-                    </span>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-slate-200 border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden">
-                    <img src="https://placehold.co/100x100/4338ca/FFF?text=DM" alt="Avatar">
-                </div>
-                <i class="fas fa-chevron-down text-xs text-slate-400 hidden md:block transition-transform duration-200" id="user-menu-arrow"></i>
-            </button>
+    <!-- PORTADA DE INICIO (LANDING SCREEN) -->
+    <div id="landing-screen" class="min-h-screen flex flex-col relative overflow-hidden transition-all duration-500 z-50">
+        <!-- Luces de fondo decorativas (Glow Effects) -->
+        <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-indigo-500/10 blur-[120px] pulse-glow"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-pink-500/10 blur-[150px] pulse-glow" style="animation-delay: -3s;"></div>
 
-            <!-- Menú Desplegable Oculto -->
-            <div id="user-menu" class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 message-anim">
-                <div class="px-4 py-2.5 border-b border-slate-100">
-                    <p class="text-xs text-slate-400">Sesión iniciada como</p>
-                    <p class="text-sm font-medium text-slate-800 truncate">usuario@adminmaster.com</p>
+        <!-- Header de la Portada -->
+        <header class="w-full h-20 max-w-7xl mx-auto px-6 flex items-center justify-between relative z-10 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <i class="fas fa-layer-group text-lg"></i>
                 </div>
-                <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                    <i class="far fa-user text-slate-400 w-4"></i> Mi Perfil
-                </a>
-                <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                    <i class="fas fa-chart-pie text-slate-400 w-4"></i> Mis Métricas
-                </a>
-                <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                    <i class="far fa-bell text-slate-400 w-4"></i> Notificaciones
-                </a>
-                <div class="border-t border-slate-100 my-1"></div>
-                <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium transition-colors">
-                    <i class="fas fa-sign-out-alt w-4"></i> Cerrar Sesión
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <div class="flex flex-1 overflow-hidden">
-        <!-- SIDEBAR -->
-        <aside class="w-20 md:w-64 border-r border-slate-200/80 bg-white flex flex-col shrink-0 z-20">
-            <div class="p-4 flex-1 overflow-y-auto space-y-6">
                 <div>
-                    <p class="hidden md:block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 px-2">Expertos Disponibles</p>
-                    <nav class="space-y-1">
-                        <!-- Chatbot Estratega -->
-                        <button onclick="switchBot('estratega')" id="btn-estratega" class="bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all bg-slate-900 text-white shadow-sm font-medium">
-                            <div class="w-9 h-9 shrink-0 bg-indigo-600 text-white rounded-lg flex items-center justify-center shadow-sm">
-                                <i class="fas fa-chess-knight text-sm"></i>
-                            </div>
-                            <div class="hidden md:block text-left">
-                                <p class="text-xs font-semibold leading-tight">Estratega IMC</p>
-                                <p class="text-[10px] text-indigo-200 font-normal mt-0.5">Planificación y Coherencia</p>
-                            </div>
-                        </button>
-
-                        <!-- Chatbot Creativo -->
-                        <button onclick="switchBot('creativo')" id="btn-creativo" class="bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium">
-                            <div class="w-9 h-9 shrink-0 bg-pink-500 text-white rounded-lg flex items-center justify-center shadow-sm">
-                                <i class="fas fa-palette text-sm"></i>
-                            </div>
-                            <div class="hidden md:block text-left">
-                                <p class="text-xs font-semibold leading-tight">Creativa Digital</p>
-                                <p class="text-[10px] text-slate-400 font-normal mt-0.5">Contenido y Redes</p>
-                            </div>
-                        </button>
-
-                        <!-- Chatbot Analista -->
-                        <button onclick="switchBot('analista')" id="btn-analista" class="bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium">
-                            <div class="w-9 h-9 shrink-0 bg-emerald-500 text-white rounded-lg flex items-center justify-center shadow-sm">
-                                <i class="fas fa-chart-line text-sm"></i>
-                            </div>
-                            <div class="hidden md:block text-left">
-                                <p class="text-xs font-semibold leading-tight">Analista ROI</p>
-                                <p class="text-[10px] text-slate-400 font-normal mt-0.5">Métricas y Resultados</p>
-                            </div>
-                        </button>
-                    </nav>
-                </div>
-
-                <div class="border-t border-slate-100 pt-4">
-                    <p class="hidden md:block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-2">Recursos IMC</p>
-                    <a href="#" class="flex items-center gap-3 p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-all text-xs font-medium">
-                        <i class="fas fa-file-invoice text-sm w-4 text-slate-400"></i>
-                        <span class="hidden md:block">Briefing de Campaña</span>
-                    </a>
-                    <a href="#" class="flex items-center gap-3 p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-all text-xs font-medium">
-                        <i class="fas fa-calendar-alt text-sm w-4 text-slate-400"></i>
-                        <span class="hidden md:block">Calendario Editorial</span>
-                    </a>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-tight">Admin Master</h1>
+                    <p class="text-[9px] uppercase tracking-wider font-bold text-indigo-400">Comunicaciones Integradas</p>
                 </div>
             </div>
-            
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-                <button class="w-full py-2 px-3 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-2 border border-slate-200 bg-white shadow-sm">
-                    <i class="fas fa-cog"></i> <span class="hidden md:inline">Configuración</span>
-                </button>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800/80 border border-slate-700/60 rounded-full text-xs text-slate-300">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span> GitHub Pages Friendly
+                </span>
             </div>
-        </aside>
+        </header>
 
-        <!-- MAIN CHAT AREA -->
-        <main class="flex-1 flex flex-col bg-slate-50 relative">
-            <!-- Chat Info Header -->
-            <div class="h-16 border-b border-slate-200/80 bg-white flex items-center px-6 justify-between shrink-0 shadow-sm shadow-slate-100/20">
-                <div class="flex items-center gap-3">
-                    <div id="active-bot-icon" class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-xs shadow-sm">
-                        <i class="fas fa-chess-knight"></i>
-                    </div>
-                    <div>
-                        <h2 id="active-bot-name" class="text-sm font-bold text-slate-800 leading-tight">Estratega IMC</h2>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Consultoría Omnicanal</span>
+        <!-- Contenido Central de la Portada -->
+        <main class="flex-1 max-w-6xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-center gap-12 relative z-10 py-10">
+            <!-- Columna Izquierda: Mensajes clave -->
+            <div class="flex-1 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 rounded-full text-xs font-semibold tracking-wide">
+                    <i class="fas fa-sparkles text-[10px]"></i> Motor de Sinergia Local Offline
+                </div>
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
+                    Domina el Marketing <br class="hidden md:inline">
+                    <span class="bg-gradient-to-r from-indigo-400 via-pink-400 to-emerald-400 bg-clip-text text-transparent">Coherente e Integrado</span>
+                </h2>
+                <p class="text-slate-400 text-sm md:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed font-light">
+                    Sincroniza tus estrategias de RRPP, medios de pago y contenido digital en una sola plataforma unificada. Consulta expertos inteligentes locales con simulación de ROI y creativos al instante.
+                </p>
+
+                <!-- Tarjetas rápidas de los Expertos de IA -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-left max-w-2xl mx-auto lg:mx-0">
+                    <div class="p-4 bg-slate-800/40 border border-slate-700/40 rounded-2xl backdrop-blur-sm hover:border-indigo-500/40 transition-colors group">
+                        <div class="w-8 h-8 bg-indigo-600/20 text-indigo-400 rounded-lg flex items-center justify-center mb-3">
+                            <i class="fas fa-chess-knight text-sm"></i>
                         </div>
+                        <h4 class="text-xs font-bold text-slate-200">Estratega IMC</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">Consistencia omnicanal y flujos integrados de mensajes clave.</p>
                     </div>
-                </div>
-                <div class="flex gap-1">
-                    <button class="w-8 h-8 flex items-center justify-center hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"><i class="fas fa-search text-xs"></i></button>
-                    <button class="w-8 h-8 flex items-center justify-center hover:bg-slate-50 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"><i class="fas fa-ellipsis-v text-xs"></i></button>
+
+                    <div class="p-4 bg-slate-800/40 border border-slate-700/40 rounded-2xl backdrop-blur-sm hover:border-pink-500/40 transition-colors group">
+                        <div class="w-8 h-8 bg-pink-500/20 text-pink-400 rounded-lg flex items-center justify-center mb-3">
+                            <i class="fas fa-palette text-sm"></i>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-200">Creativa Digital</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">Storytelling interactivo, ganchos de conversión y copies premium.</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-800/40 border border-slate-700/40 rounded-2xl backdrop-blur-sm hover:border-emerald-500/40 transition-colors group">
+                        <div class="w-8 h-8 bg-emerald-500/20 text-emerald-400 rounded-lg flex items-center justify-center mb-3">
+                            <i class="fas fa-chart-line text-sm"></i>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-200">Analista ROI</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">Simulación financiera de embudos de conversión y CAC/ROAS.</p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Messages Stream -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 chat-container max-w-4xl w-full mx-auto">
-                <!-- Se inyecta dinámicamente mediante JS -->
-            </div>
+            <!-- Columna Derecha: Formulario de Acceso y Configuración -->
+            <div class="w-full max-w-md bg-slate-800/80 border border-slate-700/60 p-6 sm:p-8 rounded-3xl shadow-2xl backdrop-blur-md space-y-6 relative">
+                <div class="space-y-2 text-center">
+                    <h3 class="text-lg font-bold text-white">Configuración del Workspace</h3>
+                    <p class="text-xs text-slate-400">Accede directamente al espacio de trabajo. Optimizado para funcionar de forma autónoma en GitHub.</p>
+                </div>
 
-            <!-- Input Bar -->
-            <div class="p-4 md:p-6 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent">
-                <div class="max-w-3xl mx-auto relative">
-                    <div id="loading-indicator" class="absolute -top-7 left-2 text-[11px] text-indigo-600 font-semibold flex items-center gap-2 opacity-0 transition-opacity">
-                        <i class="fas fa-circle-notch fa-spin"></i> Analizando consistencia estratégica...
+                <div class="space-y-4">
+                    <!-- Selección de Idioma -->
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-300">Idioma de la Inteligencia</label>
+                        <select id="landing-language" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-xs text-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-50/20 transition-all">
+                            <option value="es-ES">Español (Sintetizador Premium)</option>
+                            <option value="en-US">English (Premium Synthesis)</option>
+                        </select>
                     </div>
-                    <div class="bg-white border border-slate-200 shadow-lg shadow-slate-200/50 rounded-2xl flex items-end p-2 transition-all focus-within:border-indigo-600 focus-within:ring-4 focus-within:ring-indigo-50/60">
-                        <textarea id="user-input" rows="1" placeholder="Haz una consulta de marketing estratégico..." 
-                                  class="w-full p-2.5 bg-transparent outline-none resize-none text-sm text-slate-700 max-h-32 placeholder-slate-400" style="line-height: 1.5;"></textarea>
-                        <button id="send-btn" class="mb-0.5 mr-0.5 p-2.5 bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-200 hover:bg-indigo-800 active:scale-95 transition-all">
-                            <i class="fas fa-paper-plane text-xs"></i>
-                        </button>
+
+                    <div class="p-3 bg-indigo-500/5 rounded-xl border border-indigo-500/10 text-[11px] text-indigo-300 leading-relaxed flex items-start gap-2">
+                        <i class="fas fa-info-circle text-xs mt-0.5"></i>
+                        <span><strong>Nota:</strong> Los tres chatbots de IA integrados responderán de forma dinámica y detallada a todas tus consultas de marketing y herramientas de forma offline.</span>
                     </div>
-                    <p class="text-[9px] text-center mt-3 text-slate-400 tracking-wider">Admin Master Core Assist • Optimizado para Modelos Avanzados de IMC</p>
+
+                    <!-- Botón Principal -->
+                    <button onclick="startApp()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs tracking-wide shadow-lg shadow-indigo-600/30 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                        <span>Ingresar al Espacio de Trabajo</span> <i class="fas fa-arrow-right text-[10px]"></i>
+                    </button>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2">
+                        <span><i class="fas fa-shield-alt"></i> Procesado 100% Local</span>
+                        <span>Motor Offline v3.5</span>
+                    </div>
                 </div>
             </div>
         </main>
+
+        <!-- Footer de la Portada -->
+        <footer class="w-full py-6 text-center text-xs text-slate-600 border-t border-slate-800/60 shrink-0">
+            <p>© 2026 Admin Master Core Assist • Optimizado para Servidores Estáticos</p>
+        </footer>
     </div>
 
-    <!-- JAVASCRIPT -->
+
+    <!-- PANEL PRINCIPAL DEL DASHBOARD (Oculto al inicio) -->
+    <div id="dashboard-screen" class="hidden h-screen flex flex-col bg-slate-50 text-slate-900 overflow-hidden transition-all duration-500">
+        <!-- HEADER -->
+        <header class="h-16 border-b border-slate-200/80 bg-white flex items-center justify-between px-6 z-30 shrink-0 shadow-sm shadow-slate-100/40">
+            <div class="flex items-center gap-3">
+                <div id="brand-logo" class="w-10 h-10 bg-indigo-700 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-200/80 transition-all duration-300">
+                    <i class="fas fa-layer-group text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-800 leading-tight">Admin Master</h1>
+                    <p class="text-[9px] uppercase tracking-wider font-bold text-indigo-600 transition-colors duration-300" id="brand-subtitle">Comunicaciones Integradas</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Modo Offline Badge -->
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 font-medium">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> Inteligencia Local Activa
+                </span>
+
+                <!-- Botón de Espacio de Trabajo en móvil -->
+                <button onclick="toggleWorkspace()" class="lg:hidden w-9 h-9 bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all">
+                    <i class="fas fa-briefcase"></i>
+                </button>
+
+                <!-- Perfil con Menú Desplegable -->
+                <div class="relative">
+                    <button onclick="toggleUserMenu()" class="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-xl transition-all focus:outline-none" id="user-menu-btn">
+                        <div class="hidden md:flex flex-col text-right">
+                            <span class="text-xs font-semibold text-slate-700">Director de Marketing</span>
+                            <span class="text-[10px] text-emerald-600 font-medium flex items-center gap-1 justify-end">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Conectado
+                            </span>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-indigo-700 border border-indigo-200 shadow-sm flex items-center justify-center overflow-hidden">
+                            <img id="user-avatar" src="https://placehold.co/100x100/4338ca/FFF?text=DM" alt="Avatar">
+                        </div>
+                        <i class="fas fa-chevron-down text-xs text-slate-400 hidden md:block transition-transform duration-200" id="user-menu-arrow"></i>
+                    </button>
+
+                    <!-- Menú Desplegable Oculto -->
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 message-anim">
+                        <div class="px-4 py-2.5 border-b border-slate-100">
+                            <p class="text-xs text-slate-400">Sesión de Trabajo</p>
+                            <p class="text-sm font-medium text-slate-800 truncate">usuario@adminmaster.com</p>
+                        </div>
+                        <a href="#" onclick="openWorkspaceTab('settings-tab')" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                            <i class="fas fa-sliders-h text-slate-400 w-4"></i> Ajustes de Marketing
+                        </a>
+                        <a href="#" onclick="triggerCustomConfirm(null)" class="flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 transition-colors">
+                            <i class="fas fa-trash-alt w-4"></i> Limpiar Conversaciones
+                        </a>
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <a href="#" onclick="logout()" class="flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium transition-colors">
+                            <i class="fas fa-sign-out-alt w-4"></i> Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden relative">
+            <!-- SIDEBAR IZQUIERDO -->
+            <aside class="w-16 md:w-64 border-r border-slate-200/80 bg-white flex flex-col shrink-0 z-20 transition-all duration-300">
+                <div class="p-3 md:p-4 flex-1 overflow-y-auto space-y-6">
+                    <div>
+                        <p class="hidden md:block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 px-2">Expertos Disponibles</p>
+                        <nav class="space-y-1.5">
+                            <!-- Chatbot Estratega -->
+                            <button onclick="switchBot('estratega')" id="btn-estratega" class="bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all bg-slate-900 text-white shadow-sm font-medium">
+                                <div class="w-9 h-9 shrink-0 bg-indigo-600 text-white rounded-lg flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-chess-knight text-sm"></i>
+                                </div>
+                                <div class="hidden md:block text-left">
+                                    <p class="text-xs font-semibold leading-tight">Estratega IMC</p>
+                                    <p class="text-[10px] text-indigo-200 font-normal mt-0.5">Planificación y Coherencia</p>
+                                </div>
+                            </button>
+
+                            <!-- Chatbot Creativo -->
+                            <button onclick="switchBot('creativo')" id="btn-creativo" class="bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium">
+                                <div class="w-9 h-9 shrink-0 bg-pink-500 text-white rounded-lg flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-palette text-sm"></i>
+                                </div>
+                                <div class="hidden md:block text-left">
+                                    <p class="text-xs font-semibold leading-tight">Creativa Digital</p>
+                                    <p class="text-[10px] text-slate-400 font-normal mt-0.5">Contenido y Redes</p>
+                                </div>
+                            </button>
+
+                            <!-- Chatbot Analista -->
+                            <button onclick="switchBot('analista')" id="btn-analista" class="bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium">
+                                <div class="w-9 h-9 shrink-0 bg-emerald-500 text-white rounded-lg flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-chart-line text-sm"></i>
+                                </div>
+                                <div class="hidden md:block text-left">
+                                    <p class="text-xs font-semibold leading-tight">Analista ROI</p>
+                                    <p class="text-[10px] text-slate-400 font-normal mt-0.5">Métricas y Resultados</p>
+                                </div>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Recursos Adicionales Interactivos -->
+                    <div class="border-t border-slate-100 pt-4">
+                        <p class="hidden md:block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-2">Recursos Integrados</p>
+                        <button onclick="openWorkspaceTab('briefing-tab')" class="w-full flex items-center gap-3 p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-all text-xs font-medium text-left">
+                            <i class="fas fa-file-invoice text-sm w-4 text-slate-400"></i>
+                            <span class="hidden md:block">Briefing de Campaña</span>
+                        </button>
+                        <button onclick="openWorkspaceTab('calendar-tab')" class="w-full flex items-center gap-3 p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-all text-xs font-medium text-left">
+                            <i class="fas fa-calendar-alt text-sm w-4 text-slate-400"></i>
+                            <span class="hidden md:block">Calendario Editorial</span>
+                        </button>
+                        <button onclick="openWorkspaceTab('roi-tab')" class="w-full flex items-center gap-3 p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-all text-xs font-medium text-left">
+                            <i class="fas fa-calculator text-sm w-4 text-slate-400"></i>
+                            <span class="hidden md:block">Simulador de ROI</span>
+                        </button>
+                        <button onclick="openWorkspaceTab('image-tab')" class="w-full flex items-center gap-3 p-2.5 text-slate-500 hover:text-pink-600 hover:bg-pink-50/50 rounded-xl transition-all text-xs font-medium text-left">
+                            <i class="fas fa-magic text-sm w-4 text-slate-400"></i>
+                            <span class="hidden md:block">Generador Creativos</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-2 md:p-4 border-t border-slate-100 bg-slate-50/50">
+                    <button onclick="openWorkspaceTab('settings-tab')" class="w-full py-2 px-3 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-2 border border-slate-200 bg-white shadow-sm">
+                        <i class="fas fa-cog"></i> <span class="hidden md:inline">Configuración</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- SECCIÓN CENTRAL: CHAT -->
+            <main class="flex-1 flex flex-col bg-slate-50 relative overflow-hidden">
+                <!-- Cabecera del Experto Activo -->
+                <div class="h-16 border-b border-slate-200/80 bg-white flex items-center px-4 md:px-6 justify-between shrink-0 shadow-sm shadow-slate-100/20">
+                    <div class="flex items-center gap-3">
+                        <div id="active-bot-icon" class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-xs shadow-sm">
+                            <i class="fas fa-chess-knight"></i>
+                        </div>
+                        <div>
+                            <h2 id="active-bot-name" class="text-sm font-bold text-slate-800 leading-tight">Estratega IMC</h2>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                                <span id="active-bot-desc" class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Consultoría Omnicanal</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="triggerCustomConfirm(currentBot)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-100 rounded-lg text-slate-400 hover:text-rose-600 transition-colors" title="Limpiar este chat">
+                            <i class="fas fa-eraser text-xs"></i>
+                        </button>
+                        <button onclick="toggleWorkspace()" class="hidden lg:flex w-8 h-8 items-center justify-center hover:bg-slate-100 rounded-lg text-slate-400 hover:text-indigo-600 transition-colors" title="Espacio de Trabajo">
+                            <i class="fas fa-columns text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Flujo de Mensajes -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 chat-container max-w-4xl w-full mx-auto">
+                    <!-- Se inyecta dinámicamente mediante JS -->
+                </div>
+
+                <!-- Entrada de Texto con Indicador de Carga -->
+                <div class="p-4 md:p-6 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent">
+                    <div class="max-w-3xl mx-auto relative">
+                        <div id="loading-indicator" class="absolute -top-7 left-2 text-[11px] text-indigo-600 font-semibold flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200">
+                            <i class="fas fa-circle-notch fa-spin text-xs"></i> <span id="loading-text">Analizando consistencia estratégica...</span>
+                        </div>
+                        
+                        <div class="bg-white border border-slate-200 shadow-lg shadow-slate-200/30 rounded-2xl flex items-end p-2 transition-all focus-within:border-indigo-600 focus-within:ring-4 focus-within:ring-indigo-50/60" id="input-container-box">
+                            <textarea id="user-input" rows="1" placeholder="Haz una consulta de marketing estratégico..." 
+                                      class="w-full p-2.5 bg-transparent outline-none resize-none text-sm text-slate-700 max-h-32 placeholder-slate-400" style="line-height: 1.5;"></textarea>
+                            
+                            <!-- Controles Adicionales en Input -->
+                            <div class="flex items-center gap-1 mb-0.5 mr-0.5">
+                                <button id="voice-input-btn" onclick="toggleVoiceMock()" class="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-all" title="Simular Entrada de Voz">
+                                    <i class="fas fa-microphone text-xs"></i>
+                                </button>
+                                <button id="send-btn" onclick="handleSend()" class="p-2.5 bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-100 hover:bg-indigo-800 active:scale-95 transition-all">
+                                    <i class="fas fa-paper-plane text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-center mt-3 text-slate-400 tracking-wider">Admin Master Core Assist • Optimizado para GitHub Pages de forma Autónoma</p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- PANEL DE ESPACIO DE TRABAJO (WORKSPACE) -->
+            <section id="workspace-panel" class="absolute lg:relative top-0 right-0 h-full w-full sm:w-[480px] lg:w-[450px] xl:w-[500px] bg-white border-l border-slate-200 shadow-2xl lg:shadow-none z-30 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-hidden">
+                <!-- Workspace Header -->
+                <div class="h-16 border-b border-slate-200 bg-slate-50/80 flex items-center px-4 justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-toolbox text-slate-400 text-sm"></i>
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-widest">Espacio de Trabajo</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="toggleWorkspace()" class="lg:hidden w-8 h-8 flex items-center justify-center hover:bg-slate-200 rounded-lg text-slate-400 hover:text-slate-600 transition-colors">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pestañas del Workspace -->
+                <div class="flex border-b border-slate-200 bg-slate-50 text-xs text-slate-500 shrink-0 overflow-x-auto">
+                    <button onclick="openWorkspaceTab('briefing-tab')" id="tab-briefing-tab" class="px-4 py-3 border-b-2 border-indigo-600 font-semibold text-indigo-600 whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fas fa-file-invoice"></i> Briefing
+                    </button>
+                    <button onclick="openWorkspaceTab('calendar-tab')" id="tab-calendar-tab" class="px-4 py-3 border-b-2 border-transparent font-medium hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fas fa-calendar-alt"></i> Calendario
+                    </button>
+                    <button onclick="openWorkspaceTab('roi-tab')" id="tab-roi-tab" class="px-4 py-3 border-b-2 border-transparent font-medium hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fas fa-calculator"></i> ROI
+                    </button>
+                    <button onclick="openWorkspaceTab('image-tab')" id="tab-image-tab" class="px-4 py-3 border-b-2 border-transparent font-medium hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fas fa-magic"></i> Creativos
+                    </button>
+                </div>
+
+                <!-- Contenidos del Workspace (Scrollable) -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-6" id="workspace-tabs-container">
+                    
+                    <!-- TAB 1: BRIEFING DE CAMPAÑA -->
+                    <div id="briefing-tab" class="tab-content space-y-4">
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-800 flex items-start gap-2.5">
+                            <i class="fas fa-info-circle text-sm mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold">Generador Estructurado:</span> Completa los campos clave de tu campaña y envíalos directamente a nuestro **Estratega de IA** para validar la consistencia multicanal.
+                            </div>
+                        </div>
+
+                        <div class="space-y-3.5 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Nombre del Proyecto / Marca</label>
+                                <input type="text" id="brief-name" value="Café Origen Altura" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Objetivo del Marketing</label>
+                                <select id="brief-goal" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 outline-none transition-all">
+                                    <option value="Lanzamiento de Producto">Lanzamiento de Nuevo Producto</option>
+                                    <option value="Rebranding">Reposicionamiento / Rebranding</option>
+                                    <option value="Generacion de Leads">Generación de Clientes Potenciales</option>
+                                    <option value="Fidelizacion">Fidelización de Clientes</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Público Objetivo (Buyer Persona)</label>
+                                <input type="text" id="brief-target" value="Profesionales urbanos de 25-40 años, amantes de la sostenibilidad y especialidades." class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Mensaje Clave Central (CVP)</label>
+                                <textarea id="brief-message" rows="2" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 outline-none transition-all resize-none">Sabor puro, comercio justo y cultivo artesanal directo a tu taza.</textarea>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Canales Priorizados</label>
+                                <div class="grid grid-cols-2 gap-1.5 mt-1">
+                                    <label class="flex items-center gap-1.5 p-1.5 border border-slate-100 rounded bg-slate-50 cursor-pointer hover:bg-indigo-50/30">
+                                        <input type="checkbox" id="chan-digital" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Redes Sociales
+                                    </label>
+                                    <label class="flex items-center gap-1.5 p-1.5 border border-slate-100 rounded bg-slate-50 cursor-pointer hover:bg-indigo-50/30">
+                                        <input type="checkbox" id="chan-rrpp" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> RRPP / Prensa
+                                    </label>
+                                    <label class="flex items-center gap-1.5 p-1.5 border border-slate-100 rounded bg-slate-50 cursor-pointer hover:bg-indigo-50/30">
+                                        <input type="checkbox" id="chan-btl" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> BTL / Eventos
+                                    </label>
+                                    <label class="flex items-center gap-1.5 p-1.5 border border-slate-100 rounded bg-slate-50 cursor-pointer hover:bg-indigo-50/30">
+                                        <input type="checkbox" id="chan-ads" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Ads de Pago
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 flex gap-2">
+                                <button onclick="copyBrief()" class="flex-1 py-2 px-3 border border-slate-200 hover:bg-slate-50 rounded-lg font-medium transition-all flex items-center justify-center gap-1.5 text-slate-700">
+                                    <i class="fas fa-copy"></i> Copiar Brief
+                                </button>
+                                <button onclick="submitBriefToAI()" class="flex-1 py-2 px-3 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-semibold shadow-md shadow-indigo-100 transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-paper-plane"></i> Validar con IA
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: CALENDARIO EDITORIAL -->
+                    <div id="calendar-tab" class="tab-content space-y-4 hidden">
+                        <div class="flex justify-between items-center">
+                            <h4 class="text-xs font-bold text-slate-600 uppercase">Tarjetas de Contenido</h4>
+                            <button onclick="toggleAddPostModal()" class="py-1 px-2.5 bg-pink-500 hover:bg-pink-600 text-white rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-all">
+                                <i class="fas fa-plus"></i> Nueva Idea
+                            </button>
+                        </div>
+
+                        <!-- Input para nuevo Post ocultable -->
+                        <div id="add-post-form" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-3 message-anim">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-0.5">Título del Post</label>
+                                    <input type="text" id="post-title" placeholder="Ej: Mañanas con propósito" class="w-full border border-slate-200 rounded-lg p-1.5 bg-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-0.5">Plataforma</label>
+                                    <select id="post-platform" class="w-full border border-slate-200 rounded-lg p-1.5 bg-white outline-none">
+                                        <option value="Instagram">Instagram</option>
+                                        <option value="TikTok">TikTok</option>
+                                        <option value="Linkedin">LinkedIn</option>
+                                        <option value="YouTube">YouTube Shorts</option>
+                                        <option value="Newsletter">Newsletter</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-0.5">Cuerpo / Estructura del Contenido</label>
+                                <textarea id="post-content" rows="2" placeholder="Describe brevemente la idea creativa..." class="w-full border border-slate-200 rounded-lg p-1.5 bg-white outline-none resize-none"></textarea>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-1">
+                                <button onclick="toggleAddPostModal()" class="py-1 px-2.5 text-slate-500 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                                <button onclick="addNewPost()" class="py-1.5 px-3 bg-pink-500 hover:bg-pink-600 text-white font-semibold rounded-lg">Guardar</button>
+                            </div>
+                        </div>
+
+                        <!-- Lista de Posts Activos -->
+                        <div id="posts-list" class="space-y-3">
+                            <!-- Generados dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: SIMULADOR DE ROI -->
+                    <div id="roi-tab" class="tab-content space-y-4 hidden">
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Presupuesto ($)</label>
+                                <input type="number" id="roi-budget" value="1500" oninput="calculateROI()" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">CPC Estimado ($)</label>
+                                <input type="number" id="roi-cpc" value="0.4" step="0.05" oninput="calculateROI()" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Conv. Landing (%)</label>
+                                <input type="number" id="roi-conv-landing" value="10" step="0.5" oninput="calculateROI()" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Ticket Medio ($)</label>
+                                <input type="number" id="roi-ticket" value="35" oninput="calculateROI()" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Cuadrícula de Métricas Clave -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-2">
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Clientes Logrados</p>
+                                <h5 id="metric-clients" class="text-base font-bold text-slate-800 mt-1">375</h5>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">CPA Adquisición</p>
+                                <h5 id="metric-cpa" class="text-base font-bold text-slate-800 mt-1">$4.00</h5>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center">
+                                <p class="text-[10px] text-emerald-600 font-bold uppercase">Ingreso Bruto</p>
+                                <h5 id="metric-revenue" class="text-base font-bold text-emerald-700 mt-1">$13,125</h5>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-center">
+                                <p class="text-[10px] text-indigo-600 font-bold uppercase">ROAS Final</p>
+                                <h5 id="metric-roas" class="text-base font-bold text-indigo-700 mt-1">8.75x</h5>
+                            </div>
+                        </div>
+
+                        <!-- Canvas para Gráfico -->
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <canvas id="roiChart" class="w-full max-h-[180px]"></canvas>
+                        </div>
+
+                        <button onclick="sendROIMetricsToAnalyst()" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-md shadow-emerald-100 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fas fa-chart-line"></i> Analizar Estrategia ROI
+                        </button>
+                    </div>
+
+                    <!-- TAB 4: GENERACIÓN DE IMAGEN CONCEPTUAL -->
+                    <div id="image-tab" class="tab-content space-y-4 hidden">
+                        <div class="bg-pink-50 border border-pink-100 rounded-xl p-3.5 text-xs text-pink-800 flex items-start gap-2.5">
+                            <i class="fas fa-info-circle text-sm mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold">Generador Creativos (Imagen):</span> Diseña artes publicitarios, banners o bocetos conceptuales de alta definición adaptados a tu campaña instantáneamente.
+                            </div>
+                        </div>
+
+                        <div class="space-y-3.5 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Descripción Visual (Escribe qué deseas ver)</label>
+                                <textarea id="image-prompt" rows="3" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 focus:bg-white outline-none resize-none" placeholder="Ej: Café premium sobre mesa de madera rústica con granos de café y luz solar cálida..."></textarea>
+                            </div>
+                            
+                            <div class="pt-1">
+                                <button onclick="generateCampaignImage()" class="w-full py-2.5 px-4 bg-pink-500 hover:bg-pink-600 text-white rounded-lg font-semibold shadow-md shadow-pink-100 transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-wand-magic-sparkles"></i> Generar Concepto Visual
+                                </button>
+                            </div>
+
+                            <!-- Visor de Imagen Generada -->
+                            <div id="image-output-container" class="hidden border border-slate-200 rounded-xl p-2 bg-slate-50 space-y-2">
+                                <img id="image-output" src="" alt="Creativo Generado" class="w-full rounded-lg object-cover max-h-[240px] shadow-inner">
+                                <div class="flex gap-2 text-[11px] justify-between items-center p-1">
+                                    <span class="text-slate-400">Concepto Publicitario</span>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="downloadGeneratedImage()" class="py-1 px-2 border border-slate-200 rounded hover:bg-white flex items-center gap-1 text-slate-600">
+                                            <i class="fas fa-download text-[10px]"></i> Bajar
+                                        </button>
+                                        <button onclick="sendImageToChat()" class="py-1 px-2 bg-pink-500 hover:bg-pink-600 text-white rounded flex items-center gap-1 font-semibold">
+                                            <i class="fas fa-paper-plane text-[10px]"></i> Enviar al Chat
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB CONFIGURACIÓN -->
+                    <div id="settings-tab" class="tab-content space-y-4 hidden text-xs text-slate-700">
+                        <h4 class="font-bold text-slate-800 uppercase tracking-wider">Ajustes del Dashboard</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block font-semibold mb-1">Idioma de Respuestas</label>
+                                <select id="setting-language" class="w-full border border-slate-200 rounded-lg p-2 bg-slate-50 outline-none">
+                                    <option value="es-ES">Español (Sintetizador de Voz Nativo)</option>
+                                    <option value="en-US">English (Native Speech Synthesizer)</option>
+                                </select>
+                            </div>
+                            <div class="pt-3">
+                                <button onclick="triggerCustomConfirm(null)" class="w-full py-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg transition-all text-center flex items-center justify-center gap-2">
+                                    <i class="fas fa-trash"></i> Reiniciar Todo el Entorno
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- CUSTOM DIALOGS & NOTIFICATIONS (Strict guidelines - No window.confirm) -->
+    <!-- Modal de confirmación personalizado -->
+    <div id="custom-confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm message-anim">
+        <div class="bg-white border border-slate-200 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4 text-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-exclamation-triangle text-base"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-sm">¿Confirmar Acción?</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Esta acción no se puede deshacer.</p>
+                </div>
+            </div>
+            <p id="confirm-modal-text" class="text-xs text-slate-600 leading-relaxed">
+                ¿Estás seguro de que deseas reiniciar las conversaciones de este canal estratégico?
+            </p>
+            <div class="flex items-center justify-end gap-2 text-xs pt-1">
+                <button onclick="closeConfirmModal(false)" class="px-3 py-2 border border-slate-200 hover:bg-slate-50 rounded-lg text-slate-500 font-medium transition-all">Cancelar</button>
+                <button onclick="closeConfirmModal(true)" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg shadow-sm transition-all">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor para Notificaciones flotantes (Toasts) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs"></div>
+
+
+    <!-- JAVASCRIPT: SMART LOCAL AI CORE -->
     <script>
         const bots = {
             estratega: {
                 name: "Estratega IMC",
                 icon: "fa-chess-knight",
                 color: "bg-indigo-600",
+                textAccent: "text-indigo-600",
                 lightColor: "bg-indigo-50 text-indigo-700 border-indigo-100/50",
-                accent: "text-indigo-600",
-                welcome: "Hola, soy tu **Estratega de Comunicaciones Integradas**. Mi objetivo es asegurar que todos tus canales (publicidad, RRPP, marketing directo y digital) hablen con una sola voz. ¿En qué campaña estamos trabajando hoy?"
+                accent: "text-indigo-600"
             },
             creativo: {
                 name: "Creativa Digital",
                 icon: "fa-palette",
                 color: "bg-pink-500",
+                textAccent: "text-pink-600",
                 lightColor: "bg-pink-50 text-pink-700 border-pink-100/50",
-                accent: "text-pink-600",
-                welcome: "¡Hola! Soy tu **Creativa Digital**. Estoy lista para transformar tu estrategia en contenido visual impactante y narrativas que conecten. ¿Qué plataforma atacamos hoy?"
+                accent: "text-pink-600"
             },
             analista: {
                 name: "Analista ROI",
                 icon: "fa-chart-line",
                 color: "bg-emerald-500",
+                textAccent: "text-emerald-600",
                 lightColor: "bg-emerald-50 text-emerald-700 border-emerald-100/50",
-                accent: "text-emerald-600",
-                welcome: "Reporte de atribución listo. Analicemos las métricas, ajustemos los KPIs y optimicemos la inversión para maximizar el retorno."
+                accent: "text-emerald-600"
             }
         };
 
@@ -210,24 +647,143 @@
         
         let chatHistories = {
             estratega: [
-                { role: 'bot', content: "Hola, soy tu **Estratega de Comunicaciones Integradas**. Mi objetivo es asegurar que todos tus canales (publicidad, RRPP, marketing directo y digital) hablen con una sola voz. ¿En qué campaña estamos trabajando hoy?" },
-                { role: 'user', content: "¿Cómo podemos asegurar que el mensaje de nuestra nueva línea de café sea coherente en todos lados?" },
-                { role: 'bot', content: "Para lograr la sinergia ideal en **IMC**, debemos fijar un **Concepto Creativo Central (CCC)**. Cada canal adaptará el formato pero respetará el núcleo del mensaje. Así el consumidor experimenta una identidad unificada." }
+                { role: 'bot', content: "Hola, soy tu **Estratega de Comunicaciones Integradas (IMC)**. Mi objetivo es asegurar la máxima coherencia omnicanal de tus marcas. ¿En qué campaña o proyecto estratégico trabajaremos hoy?" },
+                { role: 'user', content: "¿Cómo asegurar la coherencia del mensaje de nuestra nueva línea en todos los canales?" },
+                { role: 'bot', content: "Para lograr consistencia ideal, debemos formular un **Concepto Creativo Central (CCC)** claro. Luego adaptamos los formatos para cada canal: redes sociales para fidelizar, notas de prensa de RRPP para credibilidad y anuncios de pago para conversión directa, todos respetando el mismo núcleo narrativo." }
             ],
             creativo: [
-                { role: 'bot', content: "¡Hola! Soy tu **Creativa Digital**. Estoy lista para transformar tu estrategia en contenido visual impactante y narrativas que conecten. ¿Qué plataforma atacamos hoy?" }
+                { role: 'bot', content: "¡Hola! Soy tu **Creativa Digital** de confianza. Lista para diseñar contenido de alto impacto, historias virales y copys que conecten emocionalmente con tu público. ¿Qué canal o idea atacamos hoy?" }
             ],
             analista: [
-                { role: 'bot', content: "Reporte de atribución listo. Analicemos las métricas, ajustemos los KPIs y optimicemos la inversión para maximizar el retorno." }
+                { role: 'bot', content: "Panel analítico y de atribución activo. Analicemos tus métricas, calculemos tus tasas de conversión, CPA y ROAS de campaña para optimizar tu presupuesto publicitario." }
             ]
         };
 
+        let initialPosts = [
+            { id: 1, title: "Lanzamiento Café Altura", platform: "Instagram", content: "Carrusel interactivo mostrando el origen artesanal del grano de café y el impacto social del comercio justo.", date: "2026-05-22" },
+            { id: 2, title: "Detrás de cámaras: Tostado", platform: "TikTok", content: "Video estético de ritmo rápido con ASMR del proceso de tostado y empaque artesanal del café.", date: "2026-05-24" }
+        ];
+
+        let roiChart = null;
+        let pendingConfirmAction = null;
+
+        // Referencias del DOM
         const chatMessages = document.getElementById('chat-messages');
         const userInput = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
         const loadingIndicator = document.getElementById('loading-indicator');
+        const loadingText = document.getElementById('loading-text');
 
-        // Menú Desplegable Perfil
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-3.5 rounded-xl border shadow-xl flex items-start gap-2.5 text-xs text-slate-800 bg-white message-anim`;
+            
+            let colorBorder = "border-slate-100";
+            let iconHtml = `<i class="fas fa-info-circle text-indigo-500"></i>`;
+            
+            if (type === 'success') {
+                colorBorder = "border-emerald-200";
+                iconHtml = `<i class="fas fa-check-circle text-emerald-500"></i>`;
+            } else if (type === 'warning') {
+                colorBorder = "border-amber-200";
+                iconHtml = `<i class="fas fa-exclamation-circle text-amber-500"></i>`;
+            } else if (type === 'error') {
+                colorBorder = "border-rose-200";
+                iconHtml = `<i class="fas fa-times-circle text-rose-500"></i>`;
+            }
+
+            toast.classList.add(colorBorder);
+            toast.innerHTML = `
+                <span class="mt-0.5">${iconHtml}</span>
+                <div class="flex-1 font-medium text-slate-700">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Custom Confirm system
+        function triggerCustomConfirm(targetBot) {
+            pendingConfirmAction = targetBot;
+            const modal = document.getElementById('custom-confirm-modal');
+            const modalText = document.getElementById('confirm-modal-text');
+            
+            if (targetBot) {
+                modalText.innerText = `¿Estás seguro de que deseas reiniciar y borrar el historial completo del canal estratégico "${bots[targetBot].name}"?`;
+            } else {
+                modalText.innerText = "¿Estás seguro de que deseas restablecer por completo todo el entorno del dashboard, incluyendo el simulador financiero y calendarios?";
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal(accepted) {
+            const modal = document.getElementById('custom-confirm-modal');
+            modal.classList.add('hidden');
+            
+            if (accepted) {
+                if (pendingConfirmAction) {
+                    executeClearHistory(pendingConfirmAction);
+                } else {
+                    executeClearAll();
+                }
+            }
+            pendingConfirmAction = null;
+        }
+
+        // Iniciar aplicación desde la portada (Landing screen)
+        function startApp() {
+            const landingLang = document.getElementById('landing-language').value;
+            document.getElementById('setting-language').value = landingLang;
+
+            // Transición animada de pantallas
+            const landing = document.getElementById('landing-screen');
+            const dashboard = document.getElementById('dashboard-screen');
+            
+            landing.style.opacity = '0';
+            landing.style.transform = 'scale(0.98)';
+            
+            setTimeout(() => {
+                landing.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                dashboard.style.opacity = '1';
+                
+                // Efecto confeti de celebración
+                if (typeof confetti !== 'undefined') {
+                    confetti({
+                        particleCount: 150,
+                        spread: 80,
+                        origin: { y: 0.6 },
+                        colors: ['#6366f1', '#ec4899', '#10b981']
+                    });
+                }
+                
+                // Renderizar estados iniciales
+                renderChatHistory();
+                renderPosts();
+                calculateROI();
+                showToast("Workspace sincronizado de forma local con éxito.", "success");
+            }, 500); 
+        }
+
+        function logout() {
+            const landing = document.getElementById('landing-screen');
+            const dashboard = document.getElementById('dashboard-screen');
+            
+            dashboard.style.opacity = '0';
+            setTimeout(() => {
+                dashboard.classList.add('hidden');
+                landing.classList.remove('hidden');
+                landing.style.opacity = '1';
+                landing.style.transform = 'scale(1)';
+                showToast("Sesión de Workspace cerrada correctamente.", "info");
+            }, 300);
+        }
+
         function toggleUserMenu() {
             const menu = document.getElementById('user-menu');
             const arrow = document.getElementById('user-menu-arrow');
@@ -235,11 +791,10 @@
             if(arrow) arrow.classList.toggle('rotate-180');
         }
 
-        // Cerrar menú si se hace clic fuera
         window.addEventListener('click', function(e) {
             const menu = document.getElementById('user-menu');
             const btn = document.getElementById('user-menu-btn');
-            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+            if (menu && btn && !btn.contains(e.target) && !menu.contains(e.target)) {
                 menu.classList.add('hidden');
                 const arrow = document.getElementById('user-menu-arrow');
                 if(arrow) arrow.classList.remove('rotate-180');
@@ -247,18 +802,21 @@
         });
 
         function formatContent(text) {
+            if (typeof marked !== 'undefined') {
+                return marked.parse(text);
+            }
             return text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
         }
 
-        function addMessageToUI(role, content) {
+        function addMessageToUI(role, content, extraInfo = {}) {
             const botData = bots[currentBot];
             const isBot = role === 'bot';
             
             const messageDiv = document.createElement('div');
-            messageDiv.className = `flex gap-3 max-w-2xl ${role === 'user' ? 'ml-auto flex-row-reverse' : ''} message-anim`;
+            messageDiv.className = `flex gap-3 max-w-3xl ${role === 'user' ? 'ml-auto flex-row-reverse' : ''} message-anim`;
             
             const iconHtml = isBot 
-                ? `<div class="w-8 h-8 shrink-0 rounded-lg ${botData.color} flex items-center justify-center text-white text-xs shadow-sm">
+                ? `<div class="w-8 h-8 shrink-0 rounded-lg ${botData.color} flex items-center justify-center text-white text-xs shadow-sm shadow-slate-200">
                     <i class="fas ${botData.icon}"></i>
                    </div>`
                 : `<div class="w-8 h-8 shrink-0 rounded-lg bg-slate-800 flex items-center justify-center text-slate-200 text-xs shadow-sm">
@@ -267,12 +825,33 @@
 
             const bubbleClass = isBot
                 ? "bg-white border border-slate-200/80 text-slate-700 rounded-2xl rounded-tl-none shadow-sm"
-                : "bg-indigo-700 text-white rounded-2xl rounded-tr-none shadow-md shadow-indigo-100";
+                : "bg-slate-900 text-slate-100 rounded-2xl rounded-tr-none shadow-md";
+
+            const ttsButton = (isBot && !extraInfo.isImage) 
+                ? `<button onclick="speakMessageNative(this)" class="mt-2 text-[10px] text-slate-400 hover:text-slate-700 flex items-center gap-1 bg-slate-50 border border-slate-100 hover:border-slate-200 py-1 px-2 rounded-lg transition-all focus:outline-none shrink-0 w-max" data-text="${encodeURIComponent(content)}">
+                    <i class="fas fa-volume-up"></i> Escuchar Experto
+                   </button>` 
+                : '';
+
+            let processedBody = '';
+            if (extraInfo.isImage) {
+                processedBody = `
+                    <div class="space-y-2">
+                        <img src="${extraInfo.imageUrl}" alt="Arte publicitario" class="rounded-lg max-h-[250px] w-full object-cover">
+                        <p class="text-xs italic text-slate-500">${content}</p>
+                    </div>
+                `;
+            } else {
+                processedBody = `<div class="markdown-content prose max-w-none text-xs md:text-sm leading-relaxed">${isBot ? formatContent(content) : content}</div>`;
+            }
 
             messageDiv.innerHTML = `
                 ${iconHtml}
-                <div class="${bubbleClass} py-2.5 px-4 text-sm leading-relaxed">
-                    ${isBot ? formatContent(content) : content}
+                <div class="flex flex-col">
+                    <div class="${bubbleClass} py-3 px-4 shadow-sm">
+                        ${processedBody}
+                    </div>
+                    ${ttsButton}
                 </div>
             `;
             
@@ -283,23 +862,34 @@
         function switchBot(botId) {
             if (botId === currentBot) return;
 
-            // Resetear estilos de todos los botones a inactivos
             document.querySelectorAll('.bot-btn').forEach(btn => {
                 btn.className = "bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium";
             });
 
-            // Aplicar estilo activo oscuro (Premium SaaS style)
             const activeBtn = document.getElementById(`btn-${botId}`);
-            activeBtn.className = "bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all bg-slate-900 text-white shadow-sm font-medium";
+            activeBtn.className = `bot-btn w-full flex items-center gap-3 p-2.5 rounded-xl transition-all bg-slate-900 text-white shadow-sm font-medium`;
 
             currentBot = botId;
             const botData = bots[botId];
 
-            // Actualizar cabecera del chat
+            const logo = document.getElementById('brand-logo');
+            logo.className = `w-10 h-10 ${botData.color} rounded-xl flex items-center justify-center text-white shadow-md transition-all duration-300`;
+            
+            const subtitle = document.getElementById('brand-subtitle');
+            subtitle.className = `text-[9px] uppercase tracking-wider font-bold ${botData.textAccent} transition-colors duration-300`;
+            
+            const sendBtnEl = document.getElementById('send-btn');
+            sendBtnEl.className = `p-2.5 ${botData.color} text-white rounded-xl shadow-md hover:opacity-90 active:scale-95 transition-all`;
+
             document.getElementById('active-bot-name').innerText = botData.name;
             const iconContainer = document.getElementById('active-bot-icon');
             iconContainer.className = `w-8 h-8 ${botData.color} rounded-lg flex items-center justify-center text-white text-xs shadow-sm`;
             iconContainer.innerHTML = `<i class="fas ${botData.icon}"></i>`;
+            
+            const botDesc = document.getElementById('active-bot-desc');
+            if (botId === 'estratega') botDesc.innerText = "Consultoría Omnicanal";
+            if (botId === 'creativo') botDesc.innerText = "Innovación & Social";
+            if (botId === 'analista') botDesc.innerText = "Inteligencia Financiera & KPIs";
 
             renderChatHistory();
         }
@@ -307,9 +897,166 @@
         function renderChatHistory() {
             chatMessages.innerHTML = '';
             const history = chatHistories[currentBot];
-            history.forEach(msg => addMessageToUI(msg.role, msg.content));
+            history.forEach(msg => {
+                addMessageToUI(msg.role, msg.content, msg.extra || {});
+            });
         }
 
+        function processLocalSmartResponse(botId, textInput) {
+            const cleanText = textInput.toLowerCase();
+            let response = "";
+
+            if (botId === 'estratega') {
+                if (cleanText.includes("café") || cleanText.includes("altura")) {
+                    response = `### ☕ Estrategia de Lanzamiento - Línea Café de Altura
+Bajo una óptica de **Comunicaciones Integradas (IMC)**, tu marca posee un gran potencial en el pilar de **Sostenibilidad**.
+
+1. **Mensaje Paragua Central (CVP):** *"El sabor de las alturas cosechado con respeto y valor justo."*
+2. **Propuesta de Matriz de Canales:**
+   | Canal | Rol Estratégico | Mensaje Clave |
+   | :--- | :--- | :--- |
+   | **Redes Sociales** | Storytelling & Comunidad | El arte del tostado y el agricultor (Sensorial) |
+   | **RRPP / Prensa** | Autoridad & Sostenibilidad | Reporte de impacto ambiental y comercio ético |
+   | **Anuncios (Paid Ads)** | Conversión Directa | Descuento del 15% primer pedido - Suscripción |
+
+**Táctica de Consistencia:** Asegura que los empaques tengan un código QR que lleve directo a la historia en video de la finca de cultivo para cerrar el círculo omnicanal.`;
+                } else if (cleanText.includes("presupuesto") || cleanText.includes("estrategia") || cleanText.includes("canales")) {
+                    response = `### 📋 Planificación Táctica de Presupuestos IMC
+Para asegurar la mayor eficiencia omnicanal sin fugas de presupuesto, te sugiero un desglose balanceado de capital:
+
+- **Estrategia de Pull (Fidelización):** Invierte un **40%** en Marketing de Contenidos Orgánicos, Automatización de Email e Influenciadores de nicho.
+- **Estrategia de Push (Conversión):** Destina un **60%** a Paid Social (Meta & TikTok Ads) con creativos dinámicos de corta duración.
+
+**Recomendación Clave:** Utiliza el mismo mensaje creativo central tanto en el banner publicitario como en la landing page de destino para evitar la fricción de diseño.`;
+                } else {
+                    response = `### 🎯 Diagnóstico Estratégico Multicanal (IMC)
+He analizado tu consulta sobre **"${textInput}"**. Para lograr un posicionamiento de marca sólido y unificado, te propongo el siguiente marco:
+
+1. **Alineación de Mensaje:** El principal riesgo en campañas omnicanal es la dispersión de ideas. Elige un solo beneficio principal y no más de dos secundarios.
+2. **Optimización de Canales:**
+   - **Canal de Tráfico (Social Media / Ads):** Capturar la atención en menos de 3 segundos con ganchos de curiosidad.
+   - **Canal de Credibilidad (SEO / Prensa):** Educar al cliente sobre los procesos de tu negocio.
+   - **Canal de Retención (Email Marketing):** Flujo automatizado de bienvenida y ofertas de valor.
+
+¿Te gustaría que diseñemos un mapa de viaje del consumidor (Customer Journey Map) para este proyecto?`;
+                }
+            } 
+
+            else if (botId === 'creativo') {
+                if (cleanText.includes("instagram") || cleanText.includes("tiktok") || cleanText.includes("post") || cleanText.includes("contenido")) {
+                    response = `### ✨ Propuesta de Contenido Viral & Social Media
+¡Me encanta esta idea! Aquí tienes un desglose creativo para transformar tu mensaje en piezas dinámicas:
+
+#### 🎬 Gancho para Video Corto (TikTok / Reels)
+- **Visual:** Alguien sirviendo una taza de café humeante en cámara lenta extrema con iluminación de atardecer.
+- **Audio:** Sonido ambiente de cafetería relajante (ASMR) y música indie en tendencia.
+- **Texto en pantalla (Hook de 3s):** *"La razón por la que tu café de la mañana sabe amargo (y cómo solucionarlo en 5 segundos)"*
+
+#### ✍️ Copy Publicitario de Alto Impacto
+> *"Detrás de cada grano de Café Altura hay una historia de esfuerzo artesanal a 1,800 metros de altura. Sabor puro, origen sostenible y comercio justo directo a tu taza. ☕✨ Adquiere el tuyo hoy con envío gratis en tu primera suscripción. Link en bio."*
+
+**Hashtags recomendados:** #CafeDeEspecialidad #Artesanal #MañanasProductivas #CoffeeLovers #Sostenible`;
+                } else {
+                    response = `### 💡 Lluvia de Ideas y Dirección Creativa
+Para tu propuesta sobre **"${textInput}"**, visualizo un enfoque estético disruptivo y emocional:
+
+- **Concepto Visual:** Paletas de colores tierra, texturas orgánicas e iluminación natural y cálida para denotar autenticidad.
+- **Formato Interactivo:** Carruseles educativos en Instagram (Mitos vs Realidades) o un cuestionario interactivo en historias para aumentar el engagement.
+- **Claim Publicitario Alternativo:** *"Pausa el caos del mundo por un momento. Disfruta el origen."*
+
+¿Qué te parece si enfocamos la narrativa en el estilo de vida o preferimos centrarlo directamente en las especificaciones del producto?`;
+                }
+            } 
+
+            else if (botId === 'analista') {
+                if (cleanText.includes("métrica") || cleanText.includes("roi") || cleanText.includes("número") || cleanText.includes("cpa")) {
+                    response = `### 📊 Análisis Financiero del Embudo de Marketing
+He revisado el comportamiento de las métricas de tu campaña. Aquí tienes los hallazgos críticos de rentabilidad:
+
+| Métrica Analizada | Valor Proyectado | Estado de Salud | Diagnóstico |
+| :--- | :--- | :--- | :--- |
+| **CPA (Costo Adquisición)** | $4.00 | 🟢 Óptimo | Excelente eficiencia de segmentación. |
+| **ROAS (Retorno Inversión)** | 8.75x | 🟢 Altamente Rentable | Margen saludable de retorno neto. |
+| **Tasa Conv. Landing** | 10.0% | 🟡 Promedio | Hay margen de mejora con testeo A/B. |
+
+#### 📈 Plan de Optimización de Retorno
+1. **Reducción de Fricción:** Implementar el pago en un solo clic en la landing page para elevar la conversión del 10% al 12.5%.
+2. **Aumento del LTV:** Crear paquetes de suscripción mensual que incrementen el ticket promedio a $45.00.`;
+                } else {
+                    response = `### 📐 Auditoría de Conversión y Rendimiento de Campaña
+Analizando tu consulta para **"${textInput}"**, he preparado un modelo de estimación analítica rápida:
+
+- **Eficacia del CTR (Click-Through Rate):** Si tu banner posee un CTR menor al 1.5%, te sugiero cambiar el contraste del botón de llamada a la acción (CTA) antes de aumentar tu presupuesto.
+- **Tasa de Rebote:** Un rebote mayor al 60% indica inconsistencias graves entre el anuncio y la landing page. El mensaje debe ser el mismo en ambos extremos.
+- **Fórmula de Oro recomendada:** ` + "`LTV > 3x CAC`" + ` (El valor de vida de tu cliente debe triplicar el costo de adquirirlo).
+
+¿Te gustaría que simulemos un embudo de conversión detallado por etapas específicas?`;
+                }
+            }
+
+            return response;
+        }
+
+        function speakMessageNative(buttonEl) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Tu navegador no soporta síntesis de voz.", "warning");
+                return;
+            }
+
+            const textToSpeak = decodeURIComponent(buttonEl.getAttribute('data-text'));
+            const originalHTML = buttonEl.innerHTML;
+            
+            // Si ya está hablando, detenerlo y resetear el botón
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                buttonEl.innerHTML = `<i class="fas fa-volume-up"></i> Escuchar Experto`;
+                return;
+            }
+
+            buttonEl.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Hablando...`;
+            buttonEl.disabled = false;
+
+            // Limpiar Markdown del texto para la lectura fluida
+            const cleanText = textToSpeak.replace(/[\*\#\_\-\`\|]/g, '')
+                                         .replace(/\[.*?\]\(.*?\)/g, '')
+                                         .substring(0, 400); // Límite de caracteres para mejor rendimiento
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            const selectedLang = document.getElementById('setting-language').value;
+            utterance.lang = selectedLang;
+
+            // Intentar buscar una voz en español premium
+            const voices = window.speechSynthesis.getVoices();
+            let voiceFound = null;
+
+            if (selectedLang.startsWith('es')) {
+                voiceFound = voices.find(v => v.lang.startsWith('es') && (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')));
+                if (!voiceFound) voiceFound = voices.find(v => v.lang.startsWith('es'));
+            } else {
+                voiceFound = voices.find(v => v.lang.startsWith('en'));
+            }
+
+            if (voiceFound) {
+                utterance.voice = voiceFound;
+            }
+
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+
+            utterance.onend = () => {
+                buttonEl.innerHTML = originalHTML;
+            };
+
+            utterance.onerror = (e) => {
+                console.error("Speech error", e);
+                buttonEl.innerHTML = originalHTML;
+                showToast("Error al reproducir audio de forma local.", "warning");
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Simular envío de chats del usuario
         async function handleSend() {
             const text = userInput.value.trim();
             if (!text) return;
@@ -319,34 +1066,386 @@
             addMessageToUI('user', text);
 
             loadingIndicator.style.opacity = '1';
-            
+            const botData = bots[currentBot];
+            loadingText.innerText = `${botData.name} está redactando respuesta...`;
+
             setTimeout(() => {
-                let response = "";
-                if (currentBot === 'estratega') {
-                    response = "Excelente planteamiento. Evaluándolo bajo la óptica de **IMC**, la alineación del mensaje requiere sincronía multicanal. Sugiero estructurar una matriz de puntos de contacto.";
-                } else if (currentBot === 'creativo') {
-                    response = "¡Idea fantástica! Para potenciar este concepto, propongo un despliegue de **Interactive Storytelling** que impacte directo en la experiencia de usuario.";
-                } else {
-                    response = "Analizando la proyección... El **CPA (Costo por Adquisición)** muestra una optimización potencial del 14% si refinamos el embudo de conversión en este cuadrante.";
+                const responseText = processLocalSmartResponse(currentBot, text);
+                chatHistories[currentBot].push({ role: 'bot', content: responseText });
+                addMessageToUI('bot', responseText);
+                loadingIndicator.style.opacity = '0';
+            }, 800);
+        }
+
+        function toggleVoiceMock() {
+            const voiceBtn = document.getElementById('voice-input-btn');
+            voiceBtn.classList.toggle('text-rose-500');
+            voiceBtn.classList.toggle('animate-pulse');
+            
+            if (voiceBtn.classList.contains('text-rose-500')) {
+                userInput.placeholder = "Escuchando voz de forma local... Habla ahora.";
+                setTimeout(() => {
+                    userInput.value = "Diseña una campaña publicitaria cruzada para nuestra marca de café orgánico.";
+                    voiceBtn.classList.remove('text-rose-500', 'animate-pulse');
+                    userInput.placeholder = "Haz una consulta de marketing estratégico...";
+                }, 2500);
+            }
+        }
+
+        function toggleWorkspace() {
+            const panel = document.getElementById('workspace-panel');
+            panel.classList.toggle('translate-x-full');
+        }
+
+        function openWorkspaceTab(tabId) {
+            const panel = document.getElementById('workspace-panel');
+            if (panel.classList.contains('translate-x-full')) {
+                panel.classList.remove('translate-x-full');
+            }
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.querySelectorAll('#workspace-panel button[id^="tab-"]').forEach(btn => {
+                btn.className = "px-4 py-3 border-b-2 border-transparent font-medium hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5";
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "px-4 py-3 border-b-2 border-indigo-600 font-semibold text-indigo-600 whitespace-nowrap flex items-center gap-1.5";
+            }
+
+            if (tabId === 'roi-tab') {
+                setTimeout(initROIChart, 100);
+            }
+        }
+
+        function copyBrief() {
+            const name = document.getElementById('brief-name').value;
+            const goal = document.getElementById('brief-goal').value;
+            const target = document.getElementById('brief-target').value;
+            const message = document.getElementById('brief-message').value;
+            
+            const fullText = `PROYECTO: ${name}\nOBJETIVO: ${goal}\nAUDIENCIA: ${target}\nMENSAJE CLAVE: ${message}`;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = fullText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast("¡Briefing copiado al portapapeles!", "success");
+        }
+
+        function submitBriefToAI() {
+            const name = document.getElementById('brief-name').value;
+            const goal = document.getElementById('brief-goal').value;
+            const target = document.getElementById('brief-target').value;
+            const message = document.getElementById('brief-message').value;
+
+            const isDigital = document.getElementById('chan-digital').checked ? "Redes Sociales" : "";
+            const isRrpp = document.getElementById('chan-rrpp').checked ? "RRPP y Prensa" : "";
+            const isBtl = document.getElementById('chan-btl').checked ? "BTL y Eventos" : "";
+            const isAds = document.getElementById('chan-ads').checked ? "Anuncios Pagados" : "";
+            
+            const channels = [isDigital, isRrpp, isBtl, isAds].filter(Boolean).join(", ");
+
+            const query = `Por favor, evalúa de manera crítica la consistencia y alineación omnicanal del siguiente briefing bajo un enfoque IMC:\n\n**Proyecto:** ${name}\n**Objetivo Principal:** ${goal}\n**Buyer Persona:** ${target}\n**Concepto Creativo Central:** ${message}\n**Canales Definidos:** ${channels}\n\nEntrega un diagnóstico rápido detallando fortalezas, posibles desconexiones de mensaje entre canales, y 3 tácticas clave para asegurar coherencia total.`;
+
+            switchBot('estratega');
+            userInput.value = query;
+            handleSend();
+
+            if (typeof confetti !== 'undefined') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#4f46e5', '#ec4899', '#10b981']
+                });
+            }
+        }
+
+        function toggleAddPostModal() {
+            const form = document.getElementById('add-post-form');
+            form.classList.toggle('hidden');
+        }
+
+        function renderPosts() {
+            const list = document.getElementById('posts-list');
+            list.innerHTML = '';
+
+            initialPosts.forEach(post => {
+                const colorBadge = post.platform === 'Instagram' ? 'bg-pink-100 text-pink-700' : 
+                                    post.platform === 'TikTok' ? 'bg-slate-100 text-slate-800' : 
+                                    post.platform === 'Linkedin' ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700';
+
+                const postDiv = document.createElement('div');
+                postDiv.className = "bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2 message-anim";
+                postDiv.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold uppercase ${colorBadge} py-0.5 px-2 rounded-full">${post.platform}</span>
+                        <span class="text-[10px] text-slate-400 font-medium"><i class="far fa-calendar"></i> ${post.date}</span>
+                    </div>
+                    <h5 class="font-bold text-slate-800 text-xs">${post.title}</h5>
+                    <p class="text-[11px] text-slate-500 leading-normal">${post.content}</p>
+                    <div class="flex justify-end gap-1.5 pt-1">
+                        <button onclick="askAIToWriteCopy(${post.id})" class="text-[10px] text-pink-600 font-semibold hover:underline"><i class="fas fa-magic"></i> Crear Copy (IA)</button>
+                        <button onclick="deletePost(${post.id})" class="text-[10px] text-slate-300 hover:text-rose-600"><i class="far fa-trash-alt"></i></button>
+                    </div>
+                `;
+                list.appendChild(postDiv);
+            });
+        }
+
+        function addNewPost() {
+            const title = document.getElementById('post-title').value.trim();
+            const platform = document.getElementById('post-platform').value;
+            const content = document.getElementById('post-content').value.trim();
+            
+            if (!title || !content) {
+                showToast("Completa todos los campos antes de guardar.", "warning");
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const newId = initialPosts.length ? Math.max(...initialPosts.map(p => p.id)) + 1 : 1;
+
+            initialPosts.unshift({ id: newId, title, platform, content, date: today });
+            renderPosts();
+            toggleAddPostModal();
+
+            document.getElementById('post-title').value = '';
+            document.getElementById('post-content').value = '';
+            showToast("Nueva tarjeta de contenido agregada al calendario.", "success");
+        }
+
+        function deletePost(id) {
+            initialPosts = initialPosts.filter(p => p.id !== id);
+            renderPosts();
+            showToast("Publicación eliminada correctamente.", "info");
+        }
+
+        function askAIToWriteCopy(id) {
+            const post = initialPosts.find(p => p.id === id);
+            if (!post) return;
+
+            const query = `Escribe un copywriting publicitario de alto impacto optimizado para **${post.platform}** basado en la siguiente idea:\n\n*Título:* ${post.title}\n*Enfoque:* ${post.content}\n\nEntrega 2 variantes creativas, ganchos atractivos (hooks), hashtags relevantes y llamados a la acción (CTA) claros.`;
+
+            switchBot('creativo');
+            userInput.value = query;
+            handleSend();
+        }
+
+        function calculateROI() {
+            const budget = parseFloat(document.getElementById('roi-budget').value) || 0;
+            const cpc = parseFloat(document.getElementById('roi-cpc').value) || 0.1;
+            const conv = (parseFloat(document.getElementById('roi-conv-landing').value) || 0) / 100;
+            const ticket = parseFloat(document.getElementById('roi-ticket').value) || 0;
+
+            const clicks = budget / cpc;
+            const conversions = Math.round(clicks * conv);
+            const grossRevenue = conversions * ticket;
+            const netProfit = grossRevenue - budget;
+            const roas = budget > 0 ? (grossRevenue / budget).toFixed(2) : 0;
+            const cpa = conversions > 0 ? (budget / conversions).toFixed(2) : 0;
+
+            document.getElementById('metric-clients').innerText = conversions.toLocaleString();
+            document.getElementById('metric-cpa').innerText = `$${cpa}`;
+            document.getElementById('metric-revenue').innerText = `$${grossRevenue.toLocaleString()}`;
+            document.getElementById('metric-roas').innerText = `${roas}x`;
+
+            if (roiChart) {
+                roiChart.data.datasets[0].data = [budget, grossRevenue, netProfit > 0 ? netProfit : 0];
+                roiChart.update();
+            }
+        }
+
+        function initROIChart() {
+            const ctx = document.getElementById('roiChart');
+            if (!ctx) return;
+
+            if (roiChart) {
+                roiChart.destroy();
+            }
+
+            const budget = parseFloat(document.getElementById('roi-budget').value) || 0;
+            const ticket = parseFloat(document.getElementById('roi-ticket').value) || 0;
+            const cpc = parseFloat(document.getElementById('roi-cpc').value) || 0.1;
+            const conv = (parseFloat(document.getElementById('roi-conv-landing').value) || 0) / 100;
+            const conversions = Math.round((budget / cpc) * conv);
+            const grossRevenue = conversions * ticket;
+            const netProfit = grossRevenue - budget;
+
+            roiChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Presupuesto ($)', 'Ingreso Bruto ($)', 'Retorno Neto ($)'],
+                    datasets: [{
+                        label: 'Simulación de Rendimiento',
+                        data: [budget, grossRevenue, netProfit > 0 ? netProfit : 0],
+                        backgroundColor: [
+                            'rgba(99, 102, 241, 0.85)',  
+                            'rgba(16, 185, 129, 0.85)',  
+                            'rgba(236, 72, 153, 0.85)'   
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 9 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function sendROIMetricsToAnalyst() {
+            const budget = document.getElementById('roi-budget').value;
+            const cpc = document.getElementById('roi-cpc').value;
+            const conv = document.getElementById('roi-conv-landing').value;
+            const ticket = document.getElementById('roi-ticket').value;
+
+            const cpa = document.getElementById('metric-cpa').innerText;
+            const roas = document.getElementById('metric-roas').innerText;
+            const clients = document.getElementById('metric-clients').innerText;
+
+            const query = `Analiza la rentabilidad financiera de la campaña proyectada con las siguientes métricas:\n\n- **Inversión Publicitaria:** $${budget}\n- **Costo por Clic (CPC):** $${cpc}\n- **Conversión de la Landing Page:** ${conv}%\n- **Valor del Ticket Medio:** $${ticket}\n- **Clientes Adquiridos:** ${clients}\n- **Costo por Adquisición (CPA):** ${cpa}\n- **ROAS Estimado:** ${roas}\n\n¿Cuáles son los riesgos financieros clave de este embudo? Propón 3 recomendaciones de optimización específicas para aumentar el Retorno Neto de la Inversión.`;
+
+            switchBot('analista');
+            userInput.value = query;
+            handleSend();
+        }
+
+        async function generateCampaignImage() {
+            const promptInput = document.getElementById('image-prompt');
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                showToast("Escribe una descripción para el concepto visual antes de generar.", "warning");
+                return;
+            }
+
+            const genBtn = document.querySelector('#image-tab button');
+            const originalHTML = genBtn.innerHTML;
+            genBtn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Generando Concepto Visual...`;
+            genBtn.disabled = true;
+
+            setTimeout(() => {
+                let imageUrl = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80"; // Abstract fallback
+                const lowerPrompt = prompt.toLowerCase();
+
+                // Mapping visual assets beautifully to fit common simulation fields
+                if (lowerPrompt.includes("café") || lowerPrompt.includes("coffee") || lowerPrompt.includes("taza")) {
+                    imageUrl = "https://images.unsplash.com/photo-1507133750040-4a8f57021571?auto=format&fit=crop&w=600&q=80";
+                } else if (lowerPrompt.includes("ropa") || lowerPrompt.includes("moda") || lowerPrompt.includes("fashion")) {
+                    imageUrl = "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80";
+                } else if (lowerPrompt.includes("tech") || lowerPrompt.includes("app") || lowerPrompt.includes("computador") || lowerPrompt.includes("software")) {
+                    imageUrl = "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80";
+                } else if (lowerPrompt.includes("comida") || lowerPrompt.includes("restaurante") || lowerPrompt.includes("food")) {
+                    imageUrl = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80";
                 }
 
-                chatHistories[currentBot].push({ role: 'bot', content: response });
-                addMessageToUI('bot', response);
-                loadingIndicator.style.opacity = '0';
+                const outputContainer = document.getElementById('image-output-container');
+                const outputImg = document.getElementById('image-output');
+                
+                outputImg.src = imageUrl;
+                outputContainer.classList.remove('hidden');
+                
+                if (typeof confetti !== 'undefined') {
+                    confetti({
+                        particleCount: 80,
+                        spread: 50,
+                        origin: { y: 0.8 },
+                        colors: ['#ec4899', '#f43f5e']
+                    });
+                }
+                showToast("Arte conceptual renderizado exitosamente de forma offline.", "success");
+                
+                genBtn.innerHTML = originalHTML;
+                genBtn.disabled = false;
             }, 1200);
         }
 
-        sendBtn.addEventListener('click', handleSend);
+        function downloadGeneratedImage() {
+            const img = document.getElementById('image-output');
+            if (!img.src) return;
+
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = `campana-creativo-concept.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Imagen descargada con éxito.", "success");
+        }
+
+        function sendImageToChat() {
+            const img = document.getElementById('image-output');
+            const prompt = document.getElementById('image-prompt').value;
+            if (!img.src) return;
+
+            chatHistories['creativo'].push({
+                role: 'bot',
+                content: `Concepto Visual Publicitario Generado: "${prompt}"`,
+                extra: {
+                    isImage: true,
+                    imageUrl: img.src
+                }
+            });
+
+            switchBot('creativo');
+            showToast("Concepto creativo compartido con el chat de Creativa Digital.", "success");
+        }
+
+        function executeClearHistory(botId) {
+            const welcomeMsg = bots[botId].name.includes("Estratega") 
+                ? "Hola, soy tu **Estratega de Comunicaciones Integradas (IMC)**. Mi objetivo es asegurar la máxima coherencia omnicanal de tus marcas. ¿En qué campaña o proyecto estratégico trabajaremos hoy?"
+                : bots[botId].name.includes("Creativa")
+                    ? "¡Hola! Soy tu **Creativa Digital** de confianza. Lista para diseñar contenido de alto impacto, historias virales y copys que conecten emocionalmente con tu público. ¿Qué canal o idea atacamos hoy?"
+                    : "Panel analítico y de atribución activo. Analicemos tus métricas, calculemos tus tasas de conversión, CPA y ROAS de campaña para optimizar tu presupuesto publicitario.";
+
+            chatHistories[botId] = [{ role: 'bot', content: welcomeMsg }];
+            renderChatHistory();
+            showToast(`Conversaciones del canal ${bots[botId].name} limpiadas con éxito.`, "success");
+        }
+
+        function executeClearAll() {
+            chatHistories = {
+                estratega: [{ role: 'bot', content: "Hola, soy tu **Estratega de Comunicaciones Integradas (IMC)**. Mi objetivo es asegurar la máxima coherencia omnicanal de tus marcas. ¿En qué campaña o proyecto estratégico trabajaremos hoy?" }],
+                creativo: [{ role: 'bot', content: "¡Hola! Soy tu **Creativa Digital** de confianza. Lista para diseñar contenido de alto impacto, historias virales y copys que conecten emocionalmente con tu público. ¿Qué canal o idea atacamos hoy?" }],
+                analista: [{ role: 'bot', content: "Panel analítico y de atribución activo. Analicemos tus métricas, calculemos tus tasas de conversión, CPA y ROAS de campaña para optimizar tu presupuesto publicitario." }]
+            };
+            initialPosts = [];
+            renderChatHistory();
+            renderPosts();
+            calculateROI();
+            showToast("Entorno de marketing restablecido por completo a valores por defecto.", "success");
+        }
+
+        // Escuchadores de teclado para el input de texto principal
         userInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 handleSend();
             }
         });
-
-        window.onload = () => {
-            renderChatHistory();
-        };
     </script>
 </body>
 </html>
